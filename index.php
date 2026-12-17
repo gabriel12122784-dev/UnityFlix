@@ -1,6 +1,6 @@
 <?php
 // Ficheiro: index.php (PÚBLICO, na raiz)
-// Responsável por: Catálogo Ampliado UnityFlix, Busca Real via OMDb API, Botões Dinâmicos e Paywall
+// Responsável por: Catálogo UnityFlix, Busca Real via OMDb API, Botões Dinâmicos e Paywall
 
 include 'db_config.php';
 
@@ -560,25 +560,33 @@ $catalogos = [
         </div>
 
         <?php foreach ($catalogos as $id => $secao): ?>
-            <div class="row-block" data-secao="<?php echo htmlspecialchars($id); ?>">
+            <div class="row-block" data-secao="<?php echo htmlspecialchars($id, ENT_QUOTES, 'UTF-8'); ?>">
                 <div class="row-header">
-                    <h2 class="row-title" id="<?php echo htmlspecialchars($id); ?>"><?php echo htmlspecialchars($secao['titulo']); ?></h2>
+                    <h2 class="row-title" id="<?php echo htmlspecialchars($id, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($secao['titulo'], ENT_QUOTES, 'UTF-8'); ?></h2>
                 </div>
                 <div class="carousel">
                     <?php foreach ($secao['itens'] as $item): ?>
+                        <?php
+                        $nomeSafe = htmlspecialchars($item['nome'], ENT_QUOTES, 'UTF-8');
+                        $tipoSafe = htmlspecialchars($item['tipo'], ENT_QUOTES, 'UTF-8');
+                        $anoSafe = htmlspecialchars($item['ano'], ENT_QUOTES, 'UTF-8');
+                        $imgSafe = htmlspecialchars($item['img'], ENT_QUOTES, 'UTF-8');
+                        $fallbackSafe = htmlspecialchars($fallback_img, ENT_QUOTES, 'UTF-8');
+                        $tituloAttr = htmlspecialchars(mb_strtolower($item['nome'], 'UTF-8'), ENT_QUOTES, 'UTF-8');
+                        ?>
                         <div class="card"
-                             data-titulo="<?php echo htmlspecialchars(mb_strtolower($item['nome'], 'UTF-8')); ?>"
-                             onclick="tentarAssistir('<?php echo htmlspecialchars($item['nome'], ENT_QUOTES); ?>', '<?php echo htmlspecialchars($item['tipo'], ENT_QUOTES); ?>')">
+                             data-titulo="<?php echo $tituloAttr; ?>"
+                             onclick="tentarAssistir('<?php echo $nomeSafe; ?>', '<?php echo $tipoSafe; ?>')">
                             <img class="card-poster"
-                                 src="<?php echo htmlspecialchars($item['img']); ?>"
-                                 alt="<?php echo htmlspecialchars($item['nome']); ?>"
+                                 src="<?php echo $imgSafe; ?>"
+                                 alt="<?php echo $nomeSafe; ?>"
                                  loading="lazy"
-                                 onerror="this.onerror=null;this.src='<?php echo htmlspecialchars($fallback_img, ENT_QUOTES); ?>';">
-                            <span class="card-top-badge"><?php echo htmlspecialchars($item['tipo']); ?></span>
+                                 onerror="this.onerror=null;this.src='<?php echo $fallbackSafe; ?>';">
+                            <span class="card-top-badge"><?php echo $tipoSafe; ?></span>
                             <div class="card-overlay">
-                                <span class="card-sub"><?php echo htmlspecialchars($item['ano']); ?> • HD</span>
+                                <span class="card-sub"><?php echo $anoSafe; ?> • HD</span>
                                 <div class="card-bottom">
-                                    <span class="card-title"><?php echo htmlspecialchars($item['nome']); ?></span>
+                                    <span class="card-title"><?php echo $nomeSafe; ?></span>
                                     <?php if (!$assinatura_ativa): ?>
                                         <span class="card-lock">PRO</span>
                                     <?php endif; ?>
@@ -605,7 +613,7 @@ $catalogos = [
     <script>
         const OMDB_API_KEY = '810062ad';
         const assinaturaAtiva = <?php echo $assinatura_ativa ? 'true' : 'false'; ?>;
-        const fallbackImg = <?php echo json_encode($fallback_img); ?>;
+        const fallbackImg = <?php echo json_encode($fallback_img, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
         const navbar = document.getElementById('navbar');
         const modal = document.getElementById('paywallModal');
         const modalText = document.getElementById('modalText');
@@ -621,7 +629,7 @@ $catalogos = [
 
         function tentarAssistir(titulo, tipo) {
             if (assinaturaAtiva) {
-                alert('Reproduzindo ' + tipo + ': ' + titulo);
+                alert('A reproduzir ' + tipo + ': ' + titulo);
             } else {
                 modalText.textContent = 'O ' + tipo.toLowerCase() + ' "' + titulo + '" é exclusivo para assinantes do UnityFlix.';
                 modal.classList.add('open');
@@ -629,10 +637,10 @@ $catalogos = [
         }
 
         function alternarLista(btn, titulo) {
-            if (btn.textContent.includes('Salvo')) {
+            if (btn.textContent.includes('Guardado')) {
                 btn.textContent = '+ Minha Lista';
             } else {
-                btn.textContent = '✓ ' + titulo + ' Salvo';
+                btn.textContent = '✓ ' + titulo + ' Guardado';
             }
         }
 
@@ -733,7 +741,7 @@ $catalogos = [
                 carouselApi.innerHTML = locais.map(renderCardHtml).join('');
                 emptySearch.style.display = 'none';
             } else {
-                carouselApi.innerHTML = '<div style="color:#b3b3b3;font-size:14px;padding:10px 0;">Buscando "' + escapaHtml(input.value.trim()) + '" na OMDb...</div>';
+                carouselApi.innerHTML = '<div style="color:#b3b3b3;font-size:14px;padding:10px 0;">A procurar "' + escapaHtml(input.value.trim()) + '" na OMDb...</div>';
                 emptySearch.style.display = 'none';
             }
 

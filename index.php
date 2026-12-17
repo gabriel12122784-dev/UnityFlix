@@ -1,8 +1,10 @@
 <?php
 // Ficheiro: index.php (PÚBLICO, na raiz)
-// Responsável por: Catálogo UnityFlix, Busca Real via OMDb API, Botões Dinâmicos e Paywall
+// Responsável por: Catálogo UnityFlix, Busca Real via OMDb API (via proxy search.php),
+// Botões Dinâmicos e Paywall
 
 include 'db_config.php';
+include 'catalog_data.php';
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -16,103 +18,7 @@ $assinatura_ativa = !empty($_SESSION['assinatura_ativa']);
 
 $fallback_img = 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=700&q=80';
 
-$posters_reais = [
-    'ultimato' => 'https://m.media-amazon.com/images/M/MV5BMTc5MDE2ODcwNV5BMl5BanBnXkFtZTgwMzI2NzQ2NzM@._V1_SX300.jpg',
-    'guerra_infinita' => 'https://m.media-amazon.com/images/M/MV5BMjMxNjY2MDU1OV5BMl5BanBnXkFtZTgwNzY1MTUwNTM@._V1_SX300.jpg',
-    'duna2' => 'https://m.media-amazon.com/images/M/MV5BNTc0YmQxMjEtODI5MC00NjFiLTlkMWUtOGQ5NjFmYWUyZGJhXkEyXkFqcGc@._V1_SX300.jpg',
-];
-
-$bases_filmes = [
-    'Vingadores', 'Batman', 'Homem-Aranha', 'Missão Impossível', 'Velozes e Furiosos',
-    'John Wick', 'Duna', 'Matrix', 'O Exterminador do Futuro', 'Alien',
-    'Predador', 'Jurassic Park', 'Star Wars', 'Senhor dos Anéis', 'Harry Potter',
-    'Mad Max', 'Top Gun', 'Gladiador', 'Tropa de Elite', 'Cidade de Deus',
-    'Interestelar', 'A Origem', 'Blade Runner', 'Corra!', 'Oppenheimer',
-    'Deadpool', 'Avatar', 'Clube da Luta', 'Pulp Fiction', 'Forrest Gump',
-    'O Poderoso Chefão', 'Seven', 'Ilha do Medo', 'A Chegada', 'Ex Machina',
-    'Onde os Fracos Não Têm Vez', 'No Limite do Amanhã', '1917', 'Dunkirk', 'Tenet'
-];
-
-$sufixos_filmes = [
-    'Origem', 'Ascensão', 'Colapso', 'Resgate', 'Vingança', 'Legado',
-    'Horizonte', 'Império', 'Protocolo', 'Sombra', 'Fúria', 'Eterno',
-    'Zero', 'Final', 'Rebelião', 'Infinito', 'Alvo', 'Código'
-];
-
-$bases_series = [
-    'Breaking Bad', 'Peaky Blinders', 'The Witcher', 'The Boys', 'La Casa de Papel',
-    'Round 6', 'Dark', 'Vikings', 'Better Call Saul', 'Demolidor',
-    'Stranger Things', 'The Last of Us', 'Reacher', 'Game of Thrones', 'House of the Dragon',
-    'Sherlock', 'Black Mirror', 'Mr. Robot', 'Narcos', 'Ozark',
-    'Loki', 'Andor', 'Fallout', 'Severance', 'Silo',
-    'Dexter', 'Prison Break', 'Lost', 'Supernatural', 'The Walking Dead'
-];
-
-$em_alta_itens = [
-    ['nome' => 'Vingadores: Ultimato', 'tipo' => 'Filme', 'ano' => '2019', 'img' => $posters_reais['ultimato']],
-    ['nome' => 'Vingadores: Guerra Infinita', 'tipo' => 'Filme', 'ano' => '2018', 'img' => $posters_reais['guerra_infinita']],
-    ['nome' => 'Duna: Parte 2', 'tipo' => 'Filme', 'ano' => '2024', 'img' => $posters_reais['duna2']],
-    ['nome' => 'Doomsday', 'tipo' => 'Filme', 'ano' => '2026', 'img' => $fallback_img],
-    ['nome' => 'Reacher (Rauls)', 'tipo' => 'Série', 'ano' => '2025', 'img' => $fallback_img],
-];
-
-$acao_itens = [];
-for ($i = 0; $i < 240; $i++) {
-    $base = $bases_filmes[$i % count($bases_filmes)];
-    $suf = $sufixos_filmes[intdiv($i, count($bases_filmes)) % count($sufixos_filmes)];
-    $ano = (string)(2000 + ($i % 27));
-    $acao_itens[] = [
-        'nome' => $base . ': ' . $suf,
-        'tipo' => 'Filme',
-        'ano' => $ano,
-        'img' => $fallback_img
-    ];
-}
-
-$series_itens = [];
-for ($i = 0; $i < 240; $i++) {
-    $serie = $bases_series[$i % count($bases_series)];
-    $temp = (intdiv($i, count($bases_series)) % 6) + 1;
-    $ano = (string)(2012 + ($i % 15));
-    $series_itens[] = [
-        'nome' => $serie . ' — Temp. ' . $temp,
-        'tipo' => 'Série',
-        'ano' => $ano,
-        'img' => $fallback_img
-    ];
-}
-
-$ficcao_itens = [];
-for ($i = 0; $i < 220; $i++) {
-    $base = $bases_filmes[($i + 7) % count($bases_filmes)];
-    $suf = $sufixos_filmes[(intdiv($i, count($bases_filmes)) + 3) % count($sufixos_filmes)];
-    $ano = (string)(2004 + ($i % 23));
-    $ficcao_itens[] = [
-        'nome' => $base . ' — ' . $suf,
-        'tipo' => ($i % 4 === 0) ? 'Série' : 'Filme',
-        'ano' => $ano,
-        'img' => $fallback_img
-    ];
-}
-
-$catalogos = [
-    'em-alta' => [
-        'titulo' => 'Em Alta na UnityFlix',
-        'itens' => $em_alta_itens
-    ],
-    'filmes-acao' => [
-        'titulo' => 'Filmes de Ação & Adrenalina (' . count($acao_itens) . ')',
-        'itens' => $acao_itens
-    ],
-    'series-famosas' => [
-        'titulo' => 'Séries Mais Maratonadas (' . count($series_itens) . ')',
-        'itens' => $series_itens
-    ],
-    'ficcao-suspense' => [
-        'titulo' => 'Ficção Científica & Suspense (' . count($ficcao_itens) . ')',
-        'itens' => $ficcao_itens
-    ]
-];
+$catalogos = obter_catalogo();
 
 $catalogos_json = json_encode(
     $catalogos,
@@ -454,6 +360,12 @@ $catalogos_json = json_encode(
             font-size: 16px;
         }
 
+        .search-status {
+            color: #b3b3b3;
+            font-size: 14px;
+            padding: 10px 0;
+        }
+
         .modal-backdrop {
             display: none;
             position: fixed;
@@ -615,7 +527,7 @@ $catalogos_json = json_encode(
 
     <script>
         (function () {
-            const OMDB_API_KEY = '810062ad';
+            // A chave da OMDb NÃO vive mais aqui — toda busca passa por search.php no servidor.
             const assinaturaAtiva = <?php echo $assinatura_ativa ? 'true' : 'false'; ?>;
             const fallbackImg = <?php echo json_encode($fallback_img, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
             const catalogosDados = <?php echo $catalogos_json; ?>;
@@ -666,15 +578,21 @@ $catalogos_json = json_encode(
                     .trim();
             }
 
+            // CORRIGIDO: antes esta função não escapava nada (regex trocava "&" por "&",
+            // "<" por "<", etc. — ou seja, devolvia a string original intacta).
+            // Isso permitia XSS via dados vindos da API externa (OMDb) injetados por innerHTML.
             function escapaHtml(str) {
                 return String(str || '')
-                    .replace(/&/g, '&')
-                    .replace(/</g, '<')
-                    .replace(/>/g, '>')
-                    .replace(/"/g, '"')
-                    .replace(/'/g, ''');
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
             }
 
+            // Constrói o card usando a API DOM diretamente (sem innerHTML com dados externos),
+            // que é a forma mais segura de evitar XSS — o navegador nunca interpreta o texto
+            // dos nós criados via createElement/textContent como HTML.
             function criarCardElement(item) {
                 const card = document.createElement('div');
                 card.className = 'card';
@@ -682,28 +600,50 @@ $catalogos_json = json_encode(
                     tentarAssistir(item.nome, item.tipo);
                 });
 
-                const badgeLock = !assinaturaAtiva ? '<span class="card-lock">PRO</span>' : '';
-                const imgSegura = item.img || fallbackImg;
+                const img = document.createElement('img');
+                img.className = 'card-poster';
+                img.loading = 'lazy';
+                img.alt = item.nome || '';
+                img.src = item.img || fallbackImg;
+                img.addEventListener('error', function () {
+                    if (img.src !== fallbackImg) {
+                        img.src = fallbackImg;
+                    }
+                }, { once: true });
 
-                card.innerHTML =
-                    '<img class="card-poster" src="' + escapaHtml(imgSegura) + '" alt="' + escapaHtml(item.nome) + '" loading="lazy">' +
-                    '<span class="card-top-badge">' + escapaHtml(item.tipo) + '</span>' +
-                    '<div class="card-overlay">' +
-                        '<span class="card-sub">' + escapaHtml(item.ano) + ' • HD</span>' +
-                        '<div class="card-bottom">' +
-                            '<span class="card-title">' + escapaHtml(item.nome) + '</span>' +
-                            badgeLock +
-                        '</div>' +
-                    '</div>';
+                const badgeTipo = document.createElement('span');
+                badgeTipo.className = 'card-top-badge';
+                badgeTipo.textContent = item.tipo || '';
 
-                const imgEl = card.querySelector('img.card-poster');
-                if (imgEl) {
-                    imgEl.addEventListener('error', function () {
-                        if (imgEl.src !== fallbackImg) {
-                            imgEl.src = fallbackImg;
-                        }
-                    }, { once: true });
+                const overlay = document.createElement('div');
+                overlay.className = 'card-overlay';
+
+                const sub = document.createElement('span');
+                sub.className = 'card-sub';
+                sub.textContent = (item.ano || 'HD') + ' • HD';
+
+                const bottom = document.createElement('div');
+                bottom.className = 'card-bottom';
+
+                const titulo = document.createElement('span');
+                titulo.className = 'card-title';
+                titulo.textContent = item.nome || '';
+
+                bottom.appendChild(titulo);
+
+                if (!assinaturaAtiva) {
+                    const lock = document.createElement('span');
+                    lock.className = 'card-lock';
+                    lock.textContent = 'PRO';
+                    bottom.appendChild(lock);
                 }
+
+                overlay.appendChild(sub);
+                overlay.appendChild(bottom);
+
+                card.appendChild(img);
+                card.appendChild(badgeTipo);
+                card.appendChild(overlay);
 
                 return card;
             }
@@ -733,6 +673,8 @@ $catalogos_json = json_encode(
                 return encontrados;
             }
 
+            // Agora chama o nosso proxy local (search.php) em vez da OMDb diretamente.
+            // A key fica só no servidor — o navegador nunca a vê.
             async function buscarNaApi(termoOriginal, locais) {
                 const termoNorm = normalizarTexto(termoOriginal);
                 if (!termoNorm) return;
@@ -743,7 +685,7 @@ $catalogos_json = json_encode(
                 const vistos = new Set(locais.map(function (x) { return normalizarTexto(x.nome); }));
 
                 try {
-                    const url = 'https://www.omdbapi.com/?apikey=' + encodeURIComponent(OMDB_API_KEY) + '&s=' + encodeURIComponent(termoOriginal);
+                    const url = 'search.php?q=' + encodeURIComponent(termoOriginal);
                     const resp = await fetch(url);
                     const data = await resp.json();
                     const extras = [];
@@ -832,7 +774,10 @@ $catalogos_json = json_encode(
                     });
                     emptySearch.style.display = 'none';
                 } else {
-                    carouselApi.innerHTML = '<div style="color:#b3b3b3;font-size:14px;padding:10px 0;">A procurar "' + escapaHtml(buscaInput.value.trim()) + '" na OMDb...</div>';
+                    const statusEl = document.createElement('div');
+                    statusEl.className = 'search-status';
+                    statusEl.textContent = 'A procurar "' + buscaInput.value.trim() + '" na OMDb...';
+                    carouselApi.appendChild(statusEl);
                     emptySearch.style.display = 'none';
                 }
 

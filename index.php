@@ -1,6 +1,6 @@
 <?php
 // Ficheiro: index.php (PÚBLICO, na raiz)
-// Responsável por: Catálogo de Streaming UnityFlix, Busca Real via API, Botões Dinâmicos e Paywall
+// Responsável por: Catálogo de Streaming UnityFlix, Busca Real via OMDb API, Botões Dinâmicos e Paywall
 
 include 'db_config.php';
 
@@ -20,40 +20,40 @@ $catalogos = [
     'em-alta' => [
         'titulo' => 'Em Alta na UnityFlix',
         'itens' => [
-            ['nome' => 'Vingadores: Ultimato', 'tipo' => 'Filme', 'ano' => '2019', 'img' => 'https://is1-ssl.mzstatic.com/image/thumb/Video124/v4/55/32/84/553284f0-88e9-1848-8499-0b8e30f4c3f5/pr_source.lsr/600x600bb.jpg'],
-            ['nome' => 'Vingadores: Guerra Infinita', 'tipo' => 'Filme', 'ano' => '2018', 'img' => 'https://is1-ssl.mzstatic.com/image/thumb/Video115/v4/7b/56/9e/7b569e5c-96b4-8210-3776-6f0f029f9f62/pr_source.lsr/600x600bb.jpg'],
-            ['nome' => 'Doomsday', 'tipo' => 'Filme', 'ano' => '2026', 'img' => 'https://is1-ssl.mzstatic.com/image/thumb/Video116/v4/12/45/89/124589d0-1122-4433-9900-aabbccddeeff/pr_source.lsr/600x600bb.jpg'],
-            ['nome' => 'Reacher (Rauls)', 'tipo' => 'Série', 'ano' => '2025', 'img' => 'https://is1-ssl.mzstatic.com/image/thumb/Video126/v4/9a/11/33/9a113344-5566-7788-99aa-bbccddeeff00/pr_source.lsr/600x600bb.jpg'],
-            ['nome' => 'Stranger Things', 'tipo' => 'Série', 'ano' => '2025', 'img' => 'https://is1-ssl.mzstatic.com/image/thumb/Video122/v4/2c/89/10/2c8910aa-bbcc-ddee-ff00-112233445566/pr_source.lsr/600x600bb.jpg'],
-            ['nome' => 'Duna: Parte 2', 'tipo' => 'Filme', 'ano' => '2024', 'img' => 'https://is1-ssl.mzstatic.com/image/thumb/Video116/v4/3e/71/92/3e719211-2233-4455-6677-8899aabbccdd/pr_source.lsr/600x600bb.jpg'],
-            ['nome' => 'Batman: Cavaleiro das Trevas', 'tipo' => 'Filme', 'ano' => '2023', 'img' => 'https://is1-ssl.mzstatic.com/image/thumb/Video125/v4/77/88/99/778899aa-bbcc-ddee-ff00-112233445566/pr_source.lsr/600x600bb.jpg'],
-            ['nome' => 'John Wick 4', 'tipo' => 'Filme', 'ano' => '2024', 'img' => 'https://is1-ssl.mzstatic.com/image/thumb/Video116/v4/44/55/66/44556677-8899-aabb-ccdd-eeff00112233/pr_source.lsr/600x600bb.jpg'],
+            ['nome' => 'Vingadores: Ultimato', 'tipo' => 'Filme', 'ano' => '2019', 'img' => 'https://m.media-amazon.com/images/M/MV5BMTc5MDE2ODcwNV5BMl5BanBnXkFtZTgwMzI2NzQ2NzM@._V1_SX300.jpg'],
+            ['nome' => 'Vingadores: Guerra Infinita', 'tipo' => 'Filme', 'ano' => '2018', 'img' => 'https://m.media-amazon.com/images/M/MV5BMjMxNjY2MDU1OV5BMl5BanBnXkFtZTgwNzY1MTUwNTM@._V1_SX300.jpg'],
+            ['nome' => 'Doomsday', 'tipo' => 'Filme', 'ano' => '2026', 'img' => $fallback_img],
+            ['nome' => 'Reacher (Rauls)', 'tipo' => 'Série', 'ano' => '2025', 'img' => 'https://m.media-amazon.com/images/M/MV5BNzQ4MGYzZDEtM2NlMy00ZjI4LTk1OGEtZWM2YmU4YTlkNGRkXkEyXkFqcGc@._V1_SX300.jpg'],
+            ['nome' => 'Stranger Things', 'tipo' => 'Série', 'ano' => '2025', 'img' => 'https://m.media-amazon.com/images/M/MV5BMDZkYmVhNjMtNWU4MC00MDQxLWE3MjYtZGM0ZjVlODQzZWE5XkEyXkFqcGc@._V1_SX300.jpg'],
+            ['nome' => 'Duna: Parte 2', 'tipo' => 'Filme', 'ano' => '2024', 'img' => 'https://m.media-amazon.com/images/M/MV5BNTc0YmQxMjEtODI5MC00NjFiLTlkMWUtOGQ5NjFmYWUyZGJhXkEyXkFqcGc@._V1_SX300.jpg'],
+            ['nome' => 'Batman: Cavaleiro das Trevas', 'tipo' => 'Filme', 'ano' => '2023', 'img' => 'https://m.media-amazon.com/images/M/MV5BMTMxNTMwODM0NF5BMl5BanBnXkFtZTcwODAyMTk2Mw@@._V1_SX300.jpg'],
+            ['nome' => 'John Wick 4', 'tipo' => 'Filme', 'ano' => '2024', 'img' => 'https://m.media-amazon.com/images/M/MV5BMDExZGMyOTMtMDgyYi00NGIwLWJhMTEtOTdkZGFjNmZiMTEwXkEyXkFqcGc@._V1_SX300.jpg'],
         ]
     ],
     'filmes-acao' => [
         'titulo' => 'Filmes de Ação & Adrenalina',
         'itens' => [
-            ['nome' => 'Mad Max: Estrada da Fúria', 'tipo' => 'Filme', 'ano' => '2024', 'img' => 'https://is1-ssl.mzstatic.com/image/thumb/Video124/v4/88/77/66/88776655-4433-2211-00ff-eeddccbbaa99/pr_source.lsr/600x600bb.jpg'],
-            ['nome' => 'Top Gun: Maverick', 'tipo' => 'Filme', 'ano' => '2023', 'img' => 'https://is1-ssl.mzstatic.com/image/thumb/Video116/v4/19/28/37/19283746-5566-7788-99aa-bbccddeeff00/pr_source.lsr/600x600bb.jpg'],
-            ['nome' => 'Gladiador II', 'tipo' => 'Filme', 'ano' => '2024', 'img' => 'https://is1-ssl.mzstatic.com/image/thumb/Video125/v4/51/62/73/51627384-95a6-b7c8-d9ea-fb0c1d2e3f40/pr_source.lsr/600x600bb.jpg'],
-            ['nome' => 'Velozes & Furiosos', 'tipo' => 'Filme', 'ano' => '2024', 'img' => 'https://is1-ssl.mzstatic.com/image/thumb/Video124/v4/10/20/30/10203040-5060-7080-90a0-b0c0d0e0f000/pr_source.lsr/600x600bb.jpg'],
+            ['nome' => 'Mad Max: Estrada da Fúria', 'tipo' => 'Filme', 'ano' => '2024', 'img' => 'https://m.media-amazon.com/images/M/MV5BN2EwM2I5OWMtMGQyMi00Zjg1LWJkNTctZTdjYTA4OGUwZjMyXkEyXkFqcGc@._V1_SX300.jpg'],
+            ['nome' => 'Top Gun: Maverick', 'tipo' => 'Filme', 'ano' => '2023', 'img' => 'https://m.media-amazon.com/images/M/MV5BZWYzOGEwNTgtNWU3NS00ZTQ0LWJkODUtMmVhMjIwMjA1Zmg0XkEyXkFqcGc@._V1_SX300.jpg'],
+            ['nome' => 'Gladiador II', 'tipo' => 'Filme', 'ano' => '2024', 'img' => 'https://m.media-amazon.com/images/M/MV5BMWYzZWE5NWMtN2I2Ni00MjQzLTljZjAtZjQ4MzIwN2NmMGVmXkEyXkFqcGc@._V1_SX300.jpg'],
+            ['nome' => 'Velozes & Furiosos', 'tipo' => 'Filme', 'ano' => '2024', 'img' => $fallback_img],
         ]
     ],
     'series-famosas' => [
         'titulo' => 'Séries Mais Maratonadas',
         'itens' => [
-            ['nome' => 'Breaking Bad', 'tipo' => 'Série', 'ano' => '2023', 'img' => 'https://is1-ssl.mzstatic.com/image/thumb/Video122/v4/91/82/73/91827364-5566-7788-99aa-bbccddeeff00/pr_source.lsr/600x600bb.jpg'],
-            ['nome' => 'Peaky Blinders', 'tipo' => 'Série', 'ano' => '2024', 'img' => 'https://is1-ssl.mzstatic.com/image/thumb/Video125/v4/61/52/43/61524300-1122-3344-5566-778899aabbcc/pr_source.lsr/600x600bb.jpg'],
-            ['nome' => 'The Witcher', 'tipo' => 'Série', 'ano' => '2024', 'img' => 'https://is1-ssl.mzstatic.com/image/thumb/Video116/v4/71/62/53/71625300-1122-3344-5566-778899aabbcc/pr_source.lsr/600x600bb.jpg'],
-            ['nome' => 'The Boys', 'tipo' => 'Série', 'ano' => '2025', 'img' => 'https://is1-ssl.mzstatic.com/image/thumb/Video124/v4/81/72/63/81726300-1122-3344-5566-778899aabbcc/pr_source.lsr/600x600bb.jpg'],
+            ['nome' => 'Breaking Bad', 'tipo' => 'Série', 'ano' => '2023', 'img' => 'https://m.media-amazon.com/images/M/MV5BMzU5ZGYzNmQtMTdhYy00OGRiLTg0NmQtYjVjNzliZTg1ZGE4XkEyXkFqcGc@._V1_SX300.jpg'],
+            ['nome' => 'Peaky Blinders', 'tipo' => 'Série', 'ano' => '2024', 'img' => 'https://m.media-amazon.com/images/M/MV5露2NWMzZTktOWIxYy00Y2VmLWI4M2UtZjM4Zjg2YTVlYjIzXkEyXkFqcGc@._V1_SX300.jpg'],
+            ['nome' => 'The Witcher', 'tipo' => 'Série', 'ano' => '2024', 'img' => 'https://m.media-amazon.com/images/M/MV5BMjQ3NzE3NDktZTNmMy00NDY4LWE1M2ItZDg2Nzk5ZDJmMDNkXkEyXkFqcGc@._V1_SX300.jpg'],
+            ['nome' => 'The Boys', 'tipo' => 'Série', 'ano' => '2025', 'img' => 'https://m.media-amazon.com/images/M/MV5BMWJlN2U5MzItNWU4Mi00N2Q4LTk0NTMtMjY1YjYwMGQ5M2RkXkEyXkFqcGc@._V1_SX300.jpg'],
         ]
     ],
     'ficcao-suspense' => [
         'titulo' => 'Ficção Científica & Suspense',
         'itens' => [
-            ['nome' => 'Interestelar', 'tipo' => 'Filme', 'ano' => '2024', 'img' => 'https://is1-ssl.mzstatic.com/image/thumb/Video115/v4/21/32/43/21324300-1122-3344-5566-778899aabbcc/pr_source.lsr/600x600bb.jpg'],
-            ['nome' => 'A Origem', 'tipo' => 'Filme', 'ano' => '2023', 'img' => 'https://is1-ssl.mzstatic.com/image/thumb/Video122/v4/31/42/53/31425300-1122-3344-5566-778899aabbcc/pr_source.lsr/600x600bb.jpg'],
-            ['nome' => 'Blade Runner 2049', 'tipo' => 'Filme', 'ano' => '2024', 'img' => 'https://is1-ssl.mzstatic.com/image/thumb/Video125/v4/41/52/63/41526300-1122-3344-5566-778899aabbcc/pr_source.lsr/600x600bb.jpg'],
+            ['nome' => 'Interestelar', 'tipo' => 'Filme', 'ano' => '2024', 'img' => 'https://m.media-amazon.com/images/M/MV5BYzdjMDAxZGItMjI2My00ODA1LTlkNzItOWFjMDU5ZDJlYWY3XkEyXkFqcGc@._V1_SX300.jpg'],
+            ['nome' => 'A Origem', 'tipo' => 'Filme', 'ano' => '2023', 'img' => 'https://m.media-amazon.com/images/M/MV5BMjAxMzY3NjcxNF5BMl5BanBnXkFtZTcwNTI5OTM0Mw@@._V1_SX300.jpg'],
+            ['nome' => 'Blade Runner 2049', 'tipo' => 'Filme', 'ano' => '2024', 'img' => 'https://m.media-amazon.com/images/M/MV5BNzA1Njg4NzYxOV5BMl5BanBnXkFtZTgwODk5NjU3MzI@._V1_SX300.jpg'],
         ]
     ]
 ];
@@ -492,7 +492,6 @@ $catalogos = [
     </section>
 
     <main class="catalog-section" id="areaCatalogo">
-        <!-- Resultados da pesquisa sempre aparecem no topo da área de catálogo -->
         <div class="row-block" id="blocoApiResultados" style="display:none;">
             <div class="row-header">
                 <h2 class="row-title" id="tituloApiResultados">Resultados da Busca</h2>
@@ -548,6 +547,7 @@ $catalogos = [
     </div>
 
     <script>
+        const OMDB_API_KEY = '810062ad';
         const assinaturaAtiva = <?php echo $assinatura_ativa ? 'true' : 'false'; ?>;
         const fallbackImg = <?php echo json_encode($fallback_img); ?>;
         const navbar = document.getElementById('navbar');
@@ -565,7 +565,7 @@ $catalogos = [
 
         function tentarAssistir(titulo, tipo) {
             if (assinaturaAtiva) {
-                alert('Reproduzindo ' + tipo + ': ' + titulo);
+                alert('A reproduzir ' + tipo + ': ' + titulo);
             } else {
                 modalText.textContent = 'O ' + tipo.toLowerCase() + ' "' + titulo + '" é exclusivo para assinantes do UnityFlix.';
                 modal.classList.add('open');
@@ -573,10 +573,10 @@ $catalogos = [
         }
 
         function alternarLista(btn, titulo) {
-            if (btn.textContent.includes('Salvo')) {
+            if (btn.textContent.includes('Guardado')) {
                 btn.textContent = '+ Minha Lista';
             } else {
-                btn.textContent = '✓ ' + titulo + ' Salvo';
+                btn.textContent = '✓ ' + titulo + ' Guardado';
             }
         }
 
@@ -668,7 +668,6 @@ $catalogos = [
                 return;
             }
 
-            // Oculta os carrosséis padrão durante a busca e mostra a faixa de resultados logo no topo
             blocos.forEach(bloco => bloco.style.display = 'none');
             blocoApi.style.display = '';
             tituloApi.textContent = 'Resultados para "' + input.value.trim() + '"';
@@ -678,13 +677,13 @@ $catalogos = [
                 carouselApi.innerHTML = locais.map(renderCardHtml).join('');
                 emptySearch.style.display = 'none';
             } else {
-                carouselApi.innerHTML = '<div style="color:#b3b3b3;font-size:14px;padding:10px 0;">Buscando "' + escapaHtml(input.value.trim()) + '"...</div>';
+                carouselApi.innerHTML = '<div style="color:#b3b3b3;font-size:14px;padding:10px 0;">A procurar "' + escapaHtml(input.value.trim()) + '" na OMDb...</div>';
                 emptySearch.style.display = 'none';
             }
 
             debounceTimer = setTimeout(() => {
                 buscarNaApi(input.value.trim(), locais);
-            }, 300);
+            }, 350);
         }
 
         async function buscarNaApi(termoOriginal, locais) {
@@ -697,25 +696,27 @@ $catalogos = [
             const vistos = new Set(locais.map(x => normalizarTexto(x.nome)));
 
             try {
-                const url = 'https://itunes.apple.com/search?term=' + encodeURIComponent(termoOriginal) + '&media=all&entity=movie,tvSeason&limit=14&country=BR';
+                const url = 'https://www.omdbapi.com/?apikey=' + encodeURIComponent(OMDB_API_KEY) + '&s=' + encodeURIComponent(termoOriginal);
                 const resp = await fetch(url);
                 const data = await resp.json();
                 const extras = [];
 
-                if (Array.isArray(data.results)) {
-                    for (const item of data.results) {
-                        const isSerie = item.wrapperType === 'collection' || item.kind === 'tv-episode';
-                        const nome = (item.trackName || item.collectionName || '').trim();
+                if (data.Response === 'True' && Array.isArray(data.Search)) {
+                    for (const item of data.Search) {
+                        const nome = (item.Title || '').trim();
                         const chave = normalizarTexto(nome);
                         if (!nome || vistos.has(chave)) continue;
                         vistos.add(chave);
 
-                        const rawImg = item.artworkUrl100 || '';
+                        const tipo = item.Type === 'series' ? 'Série' : 'Filme';
+                        const ano = item.Year || 'HD';
+                        const posterValido = item.Poster && item.Poster !== 'N/A' ? item.Poster : fallbackImg;
+
                         extras.push({
                             nome: nome,
-                            tipo: isSerie ? 'Série' : 'Filme',
-                            ano: item.releaseDate ? item.releaseDate.slice(0, 4) : 'HD',
-                            img: rawImg ? rawImg.replace(/100x100bb\.jpg$/i, '600x600bb.jpg') : fallbackImg
+                            tipo: tipo,
+                            ano: ano,
+                            img: posterValido
                         });
                     }
                 }
@@ -730,7 +731,6 @@ $catalogos = [
 
                 carouselApi.innerHTML = todos.map(renderCardHtml).join('');
                 emptySearch.style.display = 'none';
-                document.getElementById('areaCatalogo').scrollIntoView({ behavior: 'smooth', block: 'start' });
             } catch (err) {
                 if (locais.length > 0) {
                     carouselApi.innerHTML = locais.map(renderCardHtml).join('');

@@ -1,6 +1,6 @@
 <?php
 // Ficheiro: index.php (PÚBLICO, na raiz)
-// Responsável por: Catálogo de Streaming UnityFlix, Busca, Botões Dinâmicos e Paywall
+// Responsável por: Catálogo de Streaming UnityFlix, Busca na API, Botões Dinâmicos e Paywall
 
 include 'db_config.php';
 
@@ -14,11 +14,12 @@ $show_pay_content = ($view === 'pay');
 
 $assinatura_ativa = !empty($_SESSION['assinatura_ativa']);
 
-// Catálogo organizado por seções (Filmes e Séries famosas)
 $catalogos = [
     'em-alta' => [
         'titulo' => 'Em Alta na UnityFlix',
         'itens' => [
+            ['nome' => 'Vingadores: Ultimato', 'tipo' => 'Filme', 'ano' => '2019', 'img' => 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=700&q=80'],
+            ['nome' => 'Vingadores: Guerra Infinita', 'tipo' => 'Filme', 'ano' => '2018', 'img' => 'https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=700&q=80'],
             ['nome' => 'Doomsday', 'tipo' => 'Filme', 'ano' => '2026', 'img' => 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=700&q=80'],
             ['nome' => 'Reacher (Rauls)', 'tipo' => 'Série', 'ano' => '2025', 'img' => 'https://images.unsplash.com/photo-1509347528160-9a9e33742cdb?auto=format&fit=crop&w=700&q=80'],
             ['nome' => 'Stranger Things', 'tipo' => 'Série', 'ano' => '2025', 'img' => 'https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=700&q=80'],
@@ -96,7 +97,6 @@ $catalogos = [
             overflow-x: hidden;
         }
 
-        /* --- NAVBAR --- */
         .navbar {
             position: fixed;
             top: 0;
@@ -192,7 +192,6 @@ $catalogos = [
             box-shadow: 0 0 16px rgba(229, 9, 20, 0.55);
         }
 
-        /* --- HERO --- */
         .hero {
             position: relative;
             height: 76vh;
@@ -244,7 +243,7 @@ $catalogos = [
             flex-wrap: wrap;
         }
 
-        .btn-play, .btn-list, .btn-info {
+        .btn-play, .btn-list {
             display: inline-flex;
             align-items: center;
             gap: 8px;
@@ -277,7 +276,6 @@ $catalogos = [
             transform: scale(1.06);
         }
 
-        /* --- CATÁLOGO --- */
         .catalog-section {
             padding: 10px 4% 60px;
             position: relative;
@@ -393,7 +391,6 @@ $catalogos = [
             font-size: 16px;
         }
 
-        /* --- MODAL --- */
         .modal-backdrop {
             display: none;
             position: fixed;
@@ -520,6 +517,13 @@ $catalogos = [
             </div>
         <?php endforeach; ?>
 
+        <div class="row-block" id="blocoApiResultados" style="display:none;">
+            <div class="row-header">
+                <h2 class="row-title" id="tituloApiResultados">Mais Títulos Encontrados</h2>
+            </div>
+            <div class="carousel" id="carouselApiResultados"></div>
+        </div>
+
         <div class="empty-search" id="emptySearch">
             Nenhum título encontrado para essa busca no UnityFlix.
         </div>
@@ -541,6 +545,8 @@ $catalogos = [
         const navbar = document.getElementById('navbar');
         const modal = document.getElementById('paywallModal');
         const modalText = document.getElementById('modalText');
+        let debounceTimer = null;
+        let ultimoTermoBuscado = '';
 
         window.addEventListener('scroll', () => {
             if (window.scrollY > 40) {
@@ -571,21 +577,41 @@ $catalogos = [
             modal.classList.remove('open');
         }
 
+        function normalizarTexto(texto) {
+            return (texto || '')
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .trim();
+        }
+
+        function escapaHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&')
+                .replace(/</g, '<')
+                .replace(/>/g, '>')
+                .replace(/"/g, '"')
+                .replace(/'/g, ''');
+        }
+
         function filtrarCatalogo() {
-            const termo = document.getElementById('buscaCatalogo').value.trim().toLowerCase();
-            const blocos = document.querySelectorAll('.row-block');
-            let totalVisiveis = 0;
+            const input = document.getElementById('buscaCatalogo');
+            const termo = normalizarTexto(input.value);
+            const blocos = document.querySelectorAll('.row-block[data-secao]');
+            const blocoApi = document.getElementById('blocoApiResultados');
+            const emptySearch = document.getElementById('emptySearch');
+            let totalLocais = 0;
 
             blocos.forEach(bloco => {
                 const cards = bloco.querySelectorAll('.card');
                 let visiveisNoBloco = 0;
 
                 cards.forEach(card => {
-                    const titulo = card.getAttribute('data-titulo') || '';
+                    const titulo = normalizarTexto(card.getAttribute('data-titulo'));
                     if (!termo || titulo.includes(termo)) {
                         card.style.display = '';
                         visiveisNoBloco++;
-                        totalVisiveis++;
+                        totalLocais++;
                     } else {
                         card.style.display = 'none';
                     }
@@ -594,7 +620,75 @@ $catalogos = [
                 bloco.style.display = visiveisNoBloco > 0 ? '' : 'none';
             });
 
-            document.getElementById('emptySearch').style.display = totalVisiveis === 0 ? 'block' : 'none';
+            clearTimeout(debounceTimer);
+
+            if (!termo || termo.length < 2) {
+                ultimoTermoBuscado = '';
+                blocoApi.style.display = 'none';
+                document.getElementById('carouselApiResultados').innerHTML = '';
+                emptySearch.style.display = totalLocais === 0 ? 'block' : 'none';
+                return;
+            }
+
+            emptySearch.style.display = 'none';
+            debounceTimer = setTimeout(() => {
+                buscarNaApi(input.value.trim(), totalLocais);
+            }, 350);
+        }
+
+        async function buscarNaApi(termoOriginal, totalLocais) {
+            const termoNorm = normalizarTexto(termoOriginal);
+            if (!termoNorm || termoNorm === ultimoTermoBuscado) return;
+            ultimoTermoBuscado = termoNorm;
+
+            const blocoApi = document.getElementById('blocoApiResultados');
+            const carouselApi = document.getElementById('carouselApiResultados');
+            const emptySearch = document.getElementById('emptySearch');
+
+            blocoApi.style.display = '';
+            carouselApi.innerHTML = '<div style="color:#b3b3b3;font-size:14px;padding:10px 0;">Buscando "' + escapaHtml(termoOriginal) + '"...</div>';
+
+            try {
+                const url = 'https://itunes.apple.com/search?term=' + encodeURIComponent(termoOriginal) + '&media=movie&entity=movie&limit=12&country=BR';
+                const resp = await fetch(url);
+                const data = await resp.json();
+                const resultados = Array.isArray(data.results) ? data.results : [];
+
+                if (resultados.length === 0) {
+                    blocoApi.style.display = 'none';
+                    carouselApi.innerHTML = '';
+                    emptySearch.style.display = totalLocais === 0 ? 'block' : 'none';
+                    return;
+                }
+
+                carouselApi.innerHTML = resultados.map(item => {
+                    const nome = item.trackName || 'Título';
+                    const ano = item.releaseDate ? item.releaseDate.slice(0, 4) : 'HD';
+                    const rawImg = item.artworkUrl100 || '';
+                    const img = rawImg ? rawImg.replace('100x100bb', '600x600bb') : 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=700&q=80';
+                    const badgeLock = !assinaturaAtiva ? '<span class="card-lock">PRO</span>' : '';
+
+                    return `
+                        <div class="card"
+                             style="background-image:url('${escapaHtml(img)}')"
+                             onclick="tentarAssistir('${escapaHtml(nome)}', 'Filme')">
+                            <span class="card-top-badge">Filme</span>
+                            <div class="card-overlay">
+                                <span class="card-sub">${escapaHtml(ano)} • HD</span>
+                                <div class="card-bottom">
+                                    <span class="card-title">${escapaHtml(nome)}</span>
+                                    ${badgeLock}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                emptySearch.style.display = 'none';
+            } catch (err) {
+                blocoApi.style.display = 'none';
+                emptySearch.style.display = totalLocais === 0 ? 'block' : 'none';
+            }
         }
     </script>
 

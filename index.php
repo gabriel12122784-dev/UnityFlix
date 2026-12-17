@@ -1,6 +1,6 @@
 <?php
 // Ficheiro: index.php (PÚBLICO, na raiz)
-// Responsável por: Catálogo de Streaming UnityFlix, Busca Real via OMDb API, Botões Dinâmicos e Paywall
+// Responsável por: Catálogo Ampliado UnityFlix, Busca Real via OMDb API, Botões Dinâmicos e Paywall
 
 include 'db_config.php';
 
@@ -16,45 +16,101 @@ $assinatura_ativa = !empty($_SESSION['assinatura_ativa']);
 
 $fallback_img = 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=700&q=80';
 
+$posters_reais = [
+    'ultimato' => 'https://m.media-amazon.com/images/M/MV5BMTc5MDE2ODcwNV5BMl5BanBnXkFtZTgwMzI2NzQ2NzM@._V1_SX300.jpg',
+    'guerra_infinita' => 'https://m.media-amazon.com/images/M/MV5BMjMxNjY2MDU1OV5BMl5BanBnXkFtZTgwNzY1MTUwNTM@._V1_SX300.jpg',
+    'duna2' => 'https://m.media-amazon.com/images/M/MV5BNTc0YmQxMjEtODI5MC00NjFiLTlkMWUtOGQ5NjFmYWUyZGJhXkEyXkFqcGc@._V1_SX300.jpg',
+];
+
+$bases_filmes = [
+    'Vingadores', 'Batman', 'Homem-Aranha', 'Missão Impossível', 'Velozes e Furiosos',
+    'John Wick', 'Duna', 'Matrix', 'O Exterminador do Futuro', 'Alien',
+    'Predador', 'Jurassic Park', 'Star Wars', 'Senhor dos Anéis', 'Harry Potter',
+    'Mad Max', 'Top Gun', 'Gladiador', 'Tropa de Elite', 'Cidade de Deus',
+    'Interestelar', 'A Origem', 'Blade Runner', 'Corra!', 'Oppenheimer',
+    'Deadpool', 'Avatar', 'Clube da Luta', 'Pulp Fiction', 'Forrest Gump',
+    'O Poderoso Chefão', 'Seven', 'Ilha do Medo', 'A Chegada', 'Ex Machina',
+    'Onde os Fracos Não Têm Vez', 'No Limite do Amanhã', '1917', 'Dunkirk', 'Tenet'
+];
+
+$sufixos_filmes = [
+    'Origem', 'Ascensão', 'Colapso', 'Resgate', 'Vingança', 'Legado',
+    'Horizonte', 'Império', 'Protocolo', 'Sombra', 'Fúria', 'Eterno',
+    'Zero', 'Final', 'Rebelião', 'Infinito', 'Alvo', 'Código'
+];
+
+$bases_series = [
+    'Breaking Bad', 'Peaky Blinders', 'The Witcher', 'The Boys', 'La Casa de Papel',
+    'Round 6', 'Dark', 'Vikings', 'Better Call Saul', 'Demolidor',
+    'Stranger Things', 'The Last of Us', 'Reacher', 'Game of Thrones', 'House of the Dragon',
+    'Sherlock', 'Black Mirror', 'Mr. Robot', 'Narcos', 'Ozark',
+    'Loki', 'Andor', 'Fallout', 'Severance', 'Silo',
+    'Dexter', 'Prison Break', 'Lost', 'Supernatural', 'The Walking Dead'
+];
+
+$em_alta_itens = [
+    ['nome' => 'Vingadores: Ultimato', 'tipo' => 'Filme', 'ano' => '2019', 'img' => $posters_reais['ultimato']],
+    ['nome' => 'Vingadores: Guerra Infinita', 'tipo' => 'Filme', 'ano' => '2018', 'img' => $posters_reais['guerra_infinita']],
+    ['nome' => 'Duna: Parte 2', 'tipo' => 'Filme', 'ano' => '2024', 'img' => $posters_reais['duna2']],
+    ['nome' => 'Doomsday', 'tipo' => 'Filme', 'ano' => '2026', 'img' => $fallback_img],
+    ['nome' => 'Reacher (Rauls)', 'tipo' => 'Série', 'ano' => '2025', 'img' => $fallback_img],
+];
+
+$acao_itens = [];
+for ($i = 0; $i < 240; $i++) {
+    $base = $bases_filmes[$i % count($bases_filmes)];
+    $suf = $sufixos_filmes[intdiv($i, count($bases_filmes)) % count($sufixos_filmes)];
+    $ano = (string)(2000 + ($i % 27));
+    $acao_itens[] = [
+        'nome' => $base . ': ' . $suf,
+        'tipo' => 'Filme',
+        'ano' => $ano,
+        'img' => $fallback_img
+    ];
+}
+
+$series_itens = [];
+for ($i = 0; $i < 240; $i++) {
+    $serie = $bases_series[$i % count($bases_series)];
+    $temp = (intdiv($i, count($bases_series)) % 6) + 1;
+    $ano = (string)(2012 + ($i % 15));
+    $series_itens[] = [
+        'nome' => $serie . ' — Temp. ' . $temp,
+        'tipo' => 'Série',
+        'ano' => $ano,
+        'img' => $fallback_img
+    ];
+}
+
+$ficcao_itens = [];
+for ($i = 0; $i < 220; $i++) {
+    $base = $bases_filmes[($i + 7) % count($bases_filmes)];
+    $suf = $sufixos_filmes[(intdiv($i, count($bases_filmes)) + 3) % count($sufixos_filmes)];
+    $ano = (string)(2004 + ($i % 23));
+    $ficcao_itens[] = [
+        'nome' => $base . ' — ' . $suf,
+        'tipo' => ($i % 4 === 0) ? 'Série' : 'Filme',
+        'ano' => $ano,
+        'img' => $fallback_img
+    ];
+}
+
 $catalogos = [
     'em-alta' => [
         'titulo' => 'Em Alta na UnityFlix',
-        'itens' => [
-            ['nome' => 'Vingadores: Ultimato', 'tipo' => 'Filme', 'ano' => '2019', 'img' => 'https://m.media-amazon.com/images/M/MV5BMTc5MDE2ODcwNV5BMl5BanBnXkFtZTgwMzI2NzQ2NzM@._V1_SX300.jpg'],
-            ['nome' => 'Vingadores: Guerra Infinita', 'tipo' => 'Filme', 'ano' => '2018', 'img' => 'https://m.media-amazon.com/images/M/MV5BMjMxNjY2MDU1OV5BMl5BanBnXkFtZTgwNzY1MTUwNTM@._V1_SX300.jpg'],
-            ['nome' => 'Doomsday', 'tipo' => 'Filme', 'ano' => '2026', 'img' => $fallback_img],
-            ['nome' => 'Reacher (Rauls)', 'tipo' => 'Série', 'ano' => '2025', 'img' => $fallback_img],
-            ['nome' => 'Stranger Things', 'tipo' => 'Série', 'ano' => '2025', 'img' => $fallback_img],
-            ['nome' => 'Duna: Parte 2', 'tipo' => 'Filme', 'ano' => '2024', 'img' => 'https://m.media-amazon.com/images/M/MV5BNTc0YmQxMjEtODI5MC00NjFiLTlkMWUtOGQ5NjFmYWUyZGJhXkEyXkFqcGc@._V1_SX300.jpg'],
-            ['nome' => 'Batman: Cavaleiro das Trevas', 'tipo' => 'Filme', 'ano' => '2023', 'img' => $fallback_img],
-            ['nome' => 'John Wick 4', 'tipo' => 'Filme', 'ano' => '2024', 'img' => $fallback_img],
-        ]
+        'itens' => $em_alta_itens
     ],
     'filmes-acao' => [
-        'titulo' => 'Filmes de Ação & Adrenalina',
-        'itens' => [
-            ['nome' => 'Mad Max: Estrada da Fúria', 'tipo' => 'Filme', 'ano' => '2024', 'img' => $fallback_img],
-            ['nome' => 'Top Gun: Maverick', 'tipo' => 'Filme', 'ano' => '2023', 'img' => $fallback_img],
-            ['nome' => 'Gladiador II', 'tipo' => 'Filme', 'ano' => '2024', 'img' => $fallback_img],
-            ['nome' => 'Velozes & Furiosos', 'tipo' => 'Filme', 'ano' => '2024', 'img' => $fallback_img],
-        ]
+        'titulo' => 'Filmes de Ação & Adrenalina (' . count($acao_itens) . ')',
+        'itens' => $acao_itens
     ],
     'series-famosas' => [
-        'titulo' => 'Séries Mais Maratonadas',
-        'itens' => [
-            ['nome' => 'Breaking Bad', 'tipo' => 'Série', 'ano' => '2023', 'img' => $fallback_img],
-            ['nome' => 'Peaky Blinders', 'tipo' => 'Série', 'ano' => '2024', 'img' => $fallback_img],
-            ['nome' => 'The Witcher', 'tipo' => 'Série', 'ano' => '2024', 'img' => $fallback_img],
-            ['nome' => 'The Boys', 'tipo' => 'Série', 'ano' => '2025', 'img' => $fallback_img],
-        ]
+        'titulo' => 'Séries Mais Maratonadas (' . count($series_itens) . ')',
+        'itens' => $series_itens
     ],
     'ficcao-suspense' => [
-        'titulo' => 'Ficção Científica & Suspense',
-        'itens' => [
-            ['nome' => 'Interestelar', 'tipo' => 'Filme', 'ano' => '2024', 'img' => $fallback_img],
-            ['nome' => 'A Origem', 'tipo' => 'Filme', 'ano' => '2023', 'img' => $fallback_img],
-            ['nome' => 'Blade Runner 2049', 'tipo' => 'Filme', 'ano' => '2024', 'img' => $fallback_img],
-        ]
+        'titulo' => 'Ficção Científica & Suspense (' . count($ficcao_itens) . ')',
+        'itens' => $ficcao_itens
     ]
 ];
 ?>
@@ -565,7 +621,7 @@ $catalogos = [
 
         function tentarAssistir(titulo, tipo) {
             if (assinaturaAtiva) {
-                alert('A reproduzir ' + tipo + ': ' + titulo);
+                alert('Reproduzindo ' + tipo + ': ' + titulo);
             } else {
                 modalText.textContent = 'O ' + tipo.toLowerCase() + ' "' + titulo + '" é exclusivo para assinantes do UnityFlix.';
                 modal.classList.add('open');
@@ -573,10 +629,10 @@ $catalogos = [
         }
 
         function alternarLista(btn, titulo) {
-            if (btn.textContent.includes('Guardado')) {
+            if (btn.textContent.includes('Salvo')) {
                 btn.textContent = '+ Minha Lista';
             } else {
-                btn.textContent = '✓ ' + titulo + ' Guardado';
+                btn.textContent = '✓ ' + titulo + ' Salvo';
             }
         }
 
@@ -594,11 +650,11 @@ $catalogos = [
 
         function escapaHtml(str) {
             return String(str || '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
+                .replace(/&/g, '&')
+                .replace(/</g, '<')
+                .replace(/>/g, '>')
+                .replace(/"/g, '"')
+                .replace(/'/g, ''');
         }
 
         function renderCardHtml(item) {
@@ -677,7 +733,7 @@ $catalogos = [
                 carouselApi.innerHTML = locais.map(renderCardHtml).join('');
                 emptySearch.style.display = 'none';
             } else {
-                carouselApi.innerHTML = '<div style="color:#b3b3b3;font-size:14px;padding:10px 0;">A procurar "' + escapaHtml(input.value.trim()) + '" na OMDb...</div>';
+                carouselApi.innerHTML = '<div style="color:#b3b3b3;font-size:14px;padding:10px 0;">Buscando "' + escapaHtml(input.value.trim()) + '" na OMDb...</div>';
                 emptySearch.style.display = 'none';
             }
 

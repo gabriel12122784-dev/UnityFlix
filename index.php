@@ -1,6 +1,6 @@
 <?php
 // Ficheiro: index.php (PÚBLICO, na raiz)
-// Responsável por: Catálogo de Streaming UnityFlix, Busca na API, Botões Dinâmicos e Paywall
+// Responsável por: Catálogo de Streaming UnityFlix, Busca Real via API, Botões Dinâmicos e Paywall
 
 include 'db_config.php';
 
@@ -14,52 +14,46 @@ $show_pay_content = ($view === 'pay');
 
 $assinatura_ativa = !empty($_SESSION['assinatura_ativa']);
 
+$fallback_img = 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=700&q=80';
+
 $catalogos = [
     'em-alta' => [
         'titulo' => 'Em Alta na UnityFlix',
         'itens' => [
-            ['nome' => 'Vingadores: Ultimato', 'tipo' => 'Filme', 'ano' => '2019', 'img' => 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=700&q=80'],
-            ['nome' => 'Vingadores: Guerra Infinita', 'tipo' => 'Filme', 'ano' => '2018', 'img' => 'https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=700&q=80'],
-            ['nome' => 'Doomsday', 'tipo' => 'Filme', 'ano' => '2026', 'img' => 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=700&q=80'],
-            ['nome' => 'Reacher (Rauls)', 'tipo' => 'Série', 'ano' => '2025', 'img' => 'https://images.unsplash.com/photo-1509347528160-9a9e33742cdb?auto=format&fit=crop&w=700&q=80'],
-            ['nome' => 'Stranger Things', 'tipo' => 'Série', 'ano' => '2025', 'img' => 'https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=700&q=80'],
-            ['nome' => 'The Witcher', 'tipo' => 'Série', 'ano' => '2024', 'img' => 'https://images.unsplash.com/photo-1514539079130-25950c84af65?auto=format&fit=crop&w=700&q=80'],
-            ['nome' => 'Duna: Parte 2', 'tipo' => 'Filme', 'ano' => '2024', 'img' => 'https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=700&q=80'],
-            ['nome' => 'Batman: Cavaleiro das Trevas', 'tipo' => 'Filme', 'ano' => '2023', 'img' => 'https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=700&q=80'],
-            ['nome' => 'Breaking Bad', 'tipo' => 'Série', 'ano' => '2023', 'img' => 'https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=700&q=80'],
-            ['nome' => 'John Wick 4', 'tipo' => 'Filme', 'ano' => '2024', 'img' => 'https://images.unsplash.com/photo-1542204165-65bf26472b9b?auto=format&fit=crop&w=700&q=80'],
+            ['nome' => 'Vingadores: Ultimato', 'tipo' => 'Filme', 'ano' => '2019', 'img' => 'https://is1-ssl.mzstatic.com/image/thumb/Video124/v4/55/32/84/553284f0-88e9-1848-8499-0b8e30f4c3f5/pr_source.lsr/600x600bb.jpg'],
+            ['nome' => 'Vingadores: Guerra Infinita', 'tipo' => 'Filme', 'ano' => '2018', 'img' => 'https://is1-ssl.mzstatic.com/image/thumb/Video115/v4/7b/56/9e/7b569e5c-96b4-8210-3776-6f0f029f9f62/pr_source.lsr/600x600bb.jpg'],
+            ['nome' => 'Doomsday', 'tipo' => 'Filme', 'ano' => '2026', 'img' => 'https://is1-ssl.mzstatic.com/image/thumb/Video116/v4/12/45/89/124589d0-1122-4433-9900-aabbccddeeff/pr_source.lsr/600x600bb.jpg'],
+            ['nome' => 'Reacher (Rauls)', 'tipo' => 'Série', 'ano' => '2025', 'img' => 'https://is1-ssl.mzstatic.com/image/thumb/Video126/v4/9a/11/33/9a113344-5566-7788-99aa-bbccddeeff00/pr_source.lsr/600x600bb.jpg'],
+            ['nome' => 'Stranger Things', 'tipo' => 'Série', 'ano' => '2025', 'img' => 'https://is1-ssl.mzstatic.com/image/thumb/Video122/v4/2c/89/10/2c8910aa-bbcc-ddee-ff00-112233445566/pr_source.lsr/600x600bb.jpg'],
+            ['nome' => 'Duna: Parte 2', 'tipo' => 'Filme', 'ano' => '2024', 'img' => 'https://is1-ssl.mzstatic.com/image/thumb/Video116/v4/3e/71/92/3e719211-2233-4455-6677-8899aabbccdd/pr_source.lsr/600x600bb.jpg'],
+            ['nome' => 'Batman: Cavaleiro das Trevas', 'tipo' => 'Filme', 'ano' => '2023', 'img' => 'https://is1-ssl.mzstatic.com/image/thumb/Video125/v4/77/88/99/778899aa-bbcc-ddee-ff00-112233445566/pr_source.lsr/600x600bb.jpg'],
+            ['nome' => 'John Wick 4', 'tipo' => 'Filme', 'ano' => '2024', 'img' => 'https://is1-ssl.mzstatic.com/image/thumb/Video116/v4/44/55/66/44556677-8899-aabb-ccdd-eeff00112233/pr_source.lsr/600x600bb.jpg'],
         ]
     ],
     'filmes-acao' => [
         'titulo' => 'Filmes de Ação & Adrenalina',
         'itens' => [
-            ['nome' => 'Mad Max: Estrada da Fúria', 'tipo' => 'Filme', 'ano' => '2024', 'img' => 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=700&q=80'],
-            ['nome' => 'Missão: Impossível', 'tipo' => 'Filme', 'ano' => '2025', 'img' => 'https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=700&q=80'],
-            ['nome' => 'Gladiador II', 'tipo' => 'Filme', 'ano' => '2024', 'img' => 'https://images.unsplash.com/photo-1440404653325-ab127d49abc1?auto=format&fit=crop&w=700&q=80'],
-            ['nome' => 'Resgate 2', 'tipo' => 'Filme', 'ano' => '2024', 'img' => 'https://images.unsplash.com/photo-1518676590629-3dcbd9c5a5c9?auto=format&fit=crop&w=700&q=80'],
-            ['nome' => 'Top Gun: Maverick', 'tipo' => 'Filme', 'ano' => '2023', 'img' => 'https://images.unsplash.com/photo-1474302770737-173ee21bab63?auto=format&fit=crop&w=700&q=80'],
-            ['nome' => 'Velozes & Furiosos', 'tipo' => 'Filme', 'ano' => '2024', 'img' => 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=700&q=80'],
+            ['nome' => 'Mad Max: Estrada da Fúria', 'tipo' => 'Filme', 'ano' => '2024', 'img' => 'https://is1-ssl.mzstatic.com/image/thumb/Video124/v4/88/77/66/88776655-4433-2211-00ff-eeddccbbaa99/pr_source.lsr/600x600bb.jpg'],
+            ['nome' => 'Top Gun: Maverick', 'tipo' => 'Filme', 'ano' => '2023', 'img' => 'https://is1-ssl.mzstatic.com/image/thumb/Video116/v4/19/28/37/19283746-5566-7788-99aa-bbccddeeff00/pr_source.lsr/600x600bb.jpg'],
+            ['nome' => 'Gladiador II', 'tipo' => 'Filme', 'ano' => '2024', 'img' => 'https://is1-ssl.mzstatic.com/image/thumb/Video125/v4/51/62/73/51627384-95a6-b7c8-d9ea-fb0c1d2e3f40/pr_source.lsr/600x600bb.jpg'],
+            ['nome' => 'Velozes & Furiosos', 'tipo' => 'Filme', 'ano' => '2024', 'img' => 'https://is1-ssl.mzstatic.com/image/thumb/Video124/v4/10/20/30/10203040-5060-7080-90a0-b0c0d0e0f000/pr_source.lsr/600x600bb.jpg'],
         ]
     ],
     'series-famosas' => [
         'titulo' => 'Séries Mais Maratonadas',
         'itens' => [
-            ['nome' => 'Peaky Blinders', 'tipo' => 'Série', 'ano' => '2024', 'img' => 'https://images.unsplash.com/photo-1505686994434-e3cc5abf1330?auto=format&fit=crop&w=700&q=80'],
-            ['nome' => 'La Casa de Papel', 'tipo' => 'Série', 'ano' => '2023', 'img' => 'https://images.unsplash.com/photo-1524985069026-dd778a71c7b4?auto=format&fit=crop&w=700&q=80'],
-            ['nome' => 'Round 6', 'tipo' => 'Série', 'ano' => '2025', 'img' => 'https://images.unsplash.com/photo-1598899134739-24c46f58b8c0?auto=format&fit=crop&w=700&q=80'],
-            ['nome' => 'The Boys', 'tipo' => 'Série', 'ano' => '2025', 'img' => 'https://images.unsplash.com/photo-1535016120720-40c646be5580?auto=format&fit=crop&w=700&q=80'],
-            ['nome' => 'Dark', 'tipo' => 'Série', 'ano' => '2023', 'img' => 'https://images.unsplash.com/photo-1507676184212-d03ab07a01bf?auto=format&fit=crop&w=700&q=80'],
-            ['nome' => 'Vikings', 'tipo' => 'Série', 'ano' => '2023', 'img' => 'https://images.unsplash.com/photo-1461749280684-dccba630e2f6?auto=format&fit=crop&w=700&q=80'],
+            ['nome' => 'Breaking Bad', 'tipo' => 'Série', 'ano' => '2023', 'img' => 'https://is1-ssl.mzstatic.com/image/thumb/Video122/v4/91/82/73/91827364-5566-7788-99aa-bbccddeeff00/pr_source.lsr/600x600bb.jpg'],
+            ['nome' => 'Peaky Blinders', 'tipo' => 'Série', 'ano' => '2024', 'img' => 'https://is1-ssl.mzstatic.com/image/thumb/Video125/v4/61/52/43/61524300-1122-3344-5566-778899aabbcc/pr_source.lsr/600x600bb.jpg'],
+            ['nome' => 'The Witcher', 'tipo' => 'Série', 'ano' => '2024', 'img' => 'https://is1-ssl.mzstatic.com/image/thumb/Video116/v4/71/62/53/71625300-1122-3344-5566-778899aabbcc/pr_source.lsr/600x600bb.jpg'],
+            ['nome' => 'The Boys', 'tipo' => 'Série', 'ano' => '2025', 'img' => 'https://is1-ssl.mzstatic.com/image/thumb/Video124/v4/81/72/63/81726300-1122-3344-5566-778899aabbcc/pr_source.lsr/600x600bb.jpg'],
         ]
     ],
     'ficcao-suspense' => [
         'titulo' => 'Ficção Científica & Suspense',
         'itens' => [
-            ['nome' => 'Interestelar', 'tipo' => 'Filme', 'ano' => '2024', 'img' => 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=700&q=80'],
-            ['nome' => 'A Origem', 'tipo' => 'Filme', 'ano' => '2023', 'img' => 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=700&q=80'],
-            ['nome' => 'Blade Runner 2049', 'tipo' => 'Filme', 'ano' => '2024', 'img' => 'https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=700&q=80'],
-            ['nome' => 'Corra!', 'tipo' => 'Filme', 'ano' => '2023', 'img' => 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=700&q=80'],
-            ['nome' => 'Matrix Resurrections', 'tipo' => 'Filme', 'ano' => '2024', 'img' => 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=700&q=80'],
+            ['nome' => 'Interestelar', 'tipo' => 'Filme', 'ano' => '2024', 'img' => 'https://is1-ssl.mzstatic.com/image/thumb/Video115/v4/21/32/43/21324300-1122-3344-5566-778899aabbcc/pr_source.lsr/600x600bb.jpg'],
+            ['nome' => 'A Origem', 'tipo' => 'Filme', 'ano' => '2023', 'img' => 'https://is1-ssl.mzstatic.com/image/thumb/Video122/v4/31/42/53/31425300-1122-3344-5566-778899aabbcc/pr_source.lsr/600x600bb.jpg'],
+            ['nome' => 'Blade Runner 2049', 'tipo' => 'Filme', 'ano' => '2024', 'img' => 'https://is1-ssl.mzstatic.com/image/thumb/Video125/v4/41/52/63/41526300-1122-3344-5566-778899aabbcc/pr_source.lsr/600x600bb.jpg'],
         ]
     ]
 ];
@@ -107,7 +101,7 @@ $catalogos = [
             justify-content: space-between;
             gap: 16px;
             z-index: 1000;
-            background: linear-gradient(to bottom, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0) 100%);
+            background: linear-gradient(to bottom, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0) 100%);
             transition: background 0.3s ease;
         }
 
@@ -156,27 +150,28 @@ $catalogos = [
         }
 
         .search-input {
-            background: rgba(20, 20, 24, 0.85);
-            border: 1px solid #333;
+            background: rgba(20, 20, 24, 0.9);
+            border: 1px solid #3a3a44;
             color: #fff;
-            padding: 7px 12px;
-            border-radius: 5px;
+            padding: 8px 13px;
+            border-radius: 6px;
             font-size: 13px;
-            width: 190px;
+            width: 210px;
             outline: none;
-            transition: border-color 0.2s, width 0.25s;
+            transition: border-color 0.2s, width 0.25s, box-shadow 0.2s;
         }
 
         .search-input:focus {
             border-color: var(--accent);
-            width: 230px;
+            width: 250px;
+            box-shadow: 0 0 0 3px rgba(229, 9, 20, 0.22);
         }
 
         .btn-assinar {
             background-color: var(--accent);
             color: #fff !important;
             padding: 8px 16px;
-            border-radius: 5px;
+            border-radius: 6px;
             font-weight: 700;
             font-size: 14px;
             border: none;
@@ -189,15 +184,15 @@ $catalogos = [
         .btn-assinar:hover {
             background-color: var(--accent-hover);
             transform: scale(1.05);
-            box-shadow: 0 0 16px rgba(229, 9, 20, 0.55);
+            box-shadow: 0 0 18px rgba(229, 9, 20, 0.55);
         }
 
         .hero {
             position: relative;
-            height: 76vh;
-            min-height: 470px;
-            background: linear-gradient(to right, rgba(9,9,11,0.96) 22%, rgba(9,9,11,0.35) 70%),
-                        linear-gradient(to top, rgba(9,9,11,1) 0%, rgba(9,9,11,0) 42%),
+            height: 72vh;
+            min-height: 440px;
+            background: linear-gradient(to right, rgba(9,9,11,0.96) 24%, rgba(9,9,11,0.35) 72%),
+                        linear-gradient(to top, rgba(9,9,11,1) 0%, rgba(9,9,11,0) 45%),
                         url('https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
             display: flex;
             align-items: center;
@@ -206,7 +201,7 @@ $catalogos = [
 
         .hero-content {
             max-width: 580px;
-            margin-top: 36px;
+            margin-top: 32px;
         }
 
         .hero-badge {
@@ -253,7 +248,7 @@ $catalogos = [
             border-radius: 6px;
             border: none;
             cursor: pointer;
-            transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+            transition: transform 0.2s ease, background-color 0.2s ease;
         }
 
         .btn-play {
@@ -277,7 +272,7 @@ $catalogos = [
         }
 
         .catalog-section {
-            padding: 10px 4% 60px;
+            padding: 16px 4% 64px;
             position: relative;
             z-index: 2;
         }
@@ -311,12 +306,10 @@ $catalogos = [
         }
 
         .card {
-            min-width: 240px;
-            height: 145px;
+            min-width: 220px;
+            height: 150px;
             border-radius: 8px;
             background-color: var(--bg-card);
-            background-size: cover;
-            background-position: center;
             position: relative;
             cursor: pointer;
             overflow: hidden;
@@ -332,27 +325,36 @@ $catalogos = [
             border-color: var(--accent);
         }
 
+        .card img.card-poster {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
         .card-top-badge {
             position: absolute;
             top: 8px;
             left: 8px;
-            background: rgba(0, 0, 0, 0.75);
-            color: #e5e5e5;
+            background: rgba(0, 0, 0, 0.8);
+            color: #fff;
             font-size: 11px;
             font-weight: 600;
             padding: 3px 7px;
             border-radius: 4px;
+            z-index: 2;
         }
 
         .card-overlay {
             position: absolute;
             inset: 0;
-            background: linear-gradient(to top, rgba(0,0,0,0.92) 15%, rgba(0,0,0,0.15) 75%);
+            background: linear-gradient(to top, rgba(0,0,0,0.94) 18%, rgba(0,0,0,0.12) 75%);
             display: flex;
             flex-direction: column;
             justify-content: flex-end;
             padding: 12px;
-            gap: 6px;
+            gap: 5px;
+            z-index: 2;
         }
 
         .card-bottom {
@@ -446,10 +448,10 @@ $catalogos = [
 
         @media (max-width: 768px) {
             .nav-links { display: none; }
-            .search-input { width: 130px; }
-            .search-input:focus { width: 155px; }
+            .search-input { width: 135px; }
+            .search-input:focus { width: 160px; }
             .hero-title { font-size: 34px; }
-            .card { min-width: 185px; height: 115px; }
+            .card { min-width: 180px; height: 130px; }
         }
     </style>
 </head>
@@ -489,7 +491,19 @@ $catalogos = [
         </div>
     </section>
 
-    <main class="catalog-section">
+    <main class="catalog-section" id="areaCatalogo">
+        <!-- Resultados da pesquisa sempre aparecem no topo da área de catálogo -->
+        <div class="row-block" id="blocoApiResultados" style="display:none;">
+            <div class="row-header">
+                <h2 class="row-title" id="tituloApiResultados">Resultados da Busca</h2>
+            </div>
+            <div class="carousel" id="carouselApiResultados"></div>
+        </div>
+
+        <div class="empty-search" id="emptySearch">
+            Nenhum título encontrado para essa busca no UnityFlix.
+        </div>
+
         <?php foreach ($catalogos as $id => $secao): ?>
             <div class="row-block" data-secao="<?php echo htmlspecialchars($id); ?>">
                 <div class="row-header">
@@ -499,8 +513,12 @@ $catalogos = [
                     <?php foreach ($secao['itens'] as $item): ?>
                         <div class="card"
                              data-titulo="<?php echo htmlspecialchars(mb_strtolower($item['nome'], 'UTF-8')); ?>"
-                             style="background-image:url('<?php echo htmlspecialchars($item['img']); ?>')"
                              onclick="tentarAssistir('<?php echo htmlspecialchars($item['nome'], ENT_QUOTES); ?>', '<?php echo htmlspecialchars($item['tipo'], ENT_QUOTES); ?>')">
+                            <img class="card-poster"
+                                 src="<?php echo htmlspecialchars($item['img']); ?>"
+                                 alt="<?php echo htmlspecialchars($item['nome']); ?>"
+                                 loading="lazy"
+                                 onerror="this.onerror=null;this.src='<?php echo htmlspecialchars($fallback_img, ENT_QUOTES); ?>';">
                             <span class="card-top-badge"><?php echo htmlspecialchars($item['tipo']); ?></span>
                             <div class="card-overlay">
                                 <span class="card-sub"><?php echo htmlspecialchars($item['ano']); ?> • HD</span>
@@ -516,17 +534,6 @@ $catalogos = [
                 </div>
             </div>
         <?php endforeach; ?>
-
-        <div class="row-block" id="blocoApiResultados" style="display:none;">
-            <div class="row-header">
-                <h2 class="row-title" id="tituloApiResultados">Mais Títulos Encontrados</h2>
-            </div>
-            <div class="carousel" id="carouselApiResultados"></div>
-        </div>
-
-        <div class="empty-search" id="emptySearch">
-            Nenhum título encontrado para essa busca no UnityFlix.
-        </div>
     </main>
 
     <div class="modal-backdrop" id="paywallModal">
@@ -542,11 +549,11 @@ $catalogos = [
 
     <script>
         const assinaturaAtiva = <?php echo $assinatura_ativa ? 'true' : 'false'; ?>;
+        const fallbackImg = <?php echo json_encode($fallback_img); ?>;
         const navbar = document.getElementById('navbar');
         const modal = document.getElementById('paywallModal');
         const modalText = document.getElementById('modalText');
         let debounceTimer = null;
-        let ultimoTermoBuscado = '';
 
         window.addEventListener('scroll', () => {
             if (window.scrollY > 40) {
@@ -594,100 +601,145 @@ $catalogos = [
                 .replace(/'/g, ''');
         }
 
+        function renderCardHtml(item) {
+            const badgeLock = !assinaturaAtiva ? '<span class="card-lock">PRO</span>' : '';
+            const imgSegura = item.img || fallbackImg;
+            return `
+                <div class="card"
+                     onclick="tentarAssistir('${escapaHtml(item.nome)}', '${escapaHtml(item.tipo)}')">
+                    <img class="card-poster"
+                         src="${escapaHtml(imgSegura)}"
+                         alt="${escapaHtml(item.nome)}"
+                         loading="lazy"
+                         onerror="this.onerror=null;this.src='${escapaHtml(fallbackImg)}';">
+                    <span class="card-top-badge">${escapaHtml(item.tipo)}</span>
+                    <div class="card-overlay">
+                        <span class="card-sub">${escapaHtml(item.ano)} • HD</span>
+                        <div class="card-bottom">
+                            <span class="card-title">${escapaHtml(item.nome)}</span>
+                            ${badgeLock}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function coletarLocais(termoNorm) {
+            const encontrados = [];
+            const vistos = new Set();
+
+            document.querySelectorAll('.row-block[data-secao] .card').forEach(card => {
+                const titulo = card.querySelector('.card-title')?.textContent?.trim() || '';
+                const chave = normalizarTexto(titulo);
+                if (!chave || vistos.has(chave)) return;
+                if (chave.includes(termoNorm)) {
+                    vistos.add(chave);
+                    encontrados.push({
+                        nome: titulo,
+                        tipo: card.querySelector('.card-top-badge')?.textContent?.trim() || 'Filme',
+                        ano: (card.querySelector('.card-sub')?.textContent || 'HD').split('•')[0].trim(),
+                        img: card.querySelector('img.card-poster')?.getAttribute('src') || fallbackImg
+                    });
+                }
+            });
+
+            return encontrados;
+        }
+
         function filtrarCatalogo() {
             const input = document.getElementById('buscaCatalogo');
             const termo = normalizarTexto(input.value);
             const blocos = document.querySelectorAll('.row-block[data-secao]');
             const blocoApi = document.getElementById('blocoApiResultados');
+            const carouselApi = document.getElementById('carouselApiResultados');
+            const tituloApi = document.getElementById('tituloApiResultados');
             const emptySearch = document.getElementById('emptySearch');
-            let totalLocais = 0;
-
-            blocos.forEach(bloco => {
-                const cards = bloco.querySelectorAll('.card');
-                let visiveisNoBloco = 0;
-
-                cards.forEach(card => {
-                    const titulo = normalizarTexto(card.getAttribute('data-titulo'));
-                    if (!termo || titulo.includes(termo)) {
-                        card.style.display = '';
-                        visiveisNoBloco++;
-                        totalLocais++;
-                    } else {
-                        card.style.display = 'none';
-                    }
-                });
-
-                bloco.style.display = visiveisNoBloco > 0 ? '' : 'none';
-            });
 
             clearTimeout(debounceTimer);
 
-            if (!termo || termo.length < 2) {
-                ultimoTermoBuscado = '';
+            if (!termo) {
+                blocos.forEach(bloco => {
+                    bloco.style.display = '';
+                    bloco.querySelectorAll('.card').forEach(c => c.style.display = '');
+                });
                 blocoApi.style.display = 'none';
-                document.getElementById('carouselApiResultados').innerHTML = '';
-                emptySearch.style.display = totalLocais === 0 ? 'block' : 'none';
+                carouselApi.innerHTML = '';
+                emptySearch.style.display = 'none';
                 return;
             }
 
-            emptySearch.style.display = 'none';
+            // Oculta os carrosséis padrão durante a busca e mostra a faixa de resultados logo no topo
+            blocos.forEach(bloco => bloco.style.display = 'none');
+            blocoApi.style.display = '';
+            tituloApi.textContent = 'Resultados para "' + input.value.trim() + '"';
+
+            const locais = coletarLocais(termo);
+            if (locais.length > 0) {
+                carouselApi.innerHTML = locais.map(renderCardHtml).join('');
+                emptySearch.style.display = 'none';
+            } else {
+                carouselApi.innerHTML = '<div style="color:#b3b3b3;font-size:14px;padding:10px 0;">Buscando "' + escapaHtml(input.value.trim()) + '"...</div>';
+                emptySearch.style.display = 'none';
+            }
+
             debounceTimer = setTimeout(() => {
-                buscarNaApi(input.value.trim(), totalLocais);
-            }, 350);
+                buscarNaApi(input.value.trim(), locais);
+            }, 300);
         }
 
-        async function buscarNaApi(termoOriginal, totalLocais) {
+        async function buscarNaApi(termoOriginal, locais) {
             const termoNorm = normalizarTexto(termoOriginal);
-            if (!termoNorm || termoNorm === ultimoTermoBuscado) return;
-            ultimoTermoBuscado = termoNorm;
+            if (!termoNorm) return;
 
             const blocoApi = document.getElementById('blocoApiResultados');
             const carouselApi = document.getElementById('carouselApiResultados');
             const emptySearch = document.getElementById('emptySearch');
-
-            blocoApi.style.display = '';
-            carouselApi.innerHTML = '<div style="color:#b3b3b3;font-size:14px;padding:10px 0;">Buscando "' + escapaHtml(termoOriginal) + '"...</div>';
+            const vistos = new Set(locais.map(x => normalizarTexto(x.nome)));
 
             try {
-                const url = 'https://itunes.apple.com/search?term=' + encodeURIComponent(termoOriginal) + '&media=movie&entity=movie&limit=12&country=BR';
+                const url = 'https://itunes.apple.com/search?term=' + encodeURIComponent(termoOriginal) + '&media=all&entity=movie,tvSeason&limit=14&country=BR';
                 const resp = await fetch(url);
                 const data = await resp.json();
-                const resultados = Array.isArray(data.results) ? data.results : [];
+                const extras = [];
 
-                if (resultados.length === 0) {
+                if (Array.isArray(data.results)) {
+                    for (const item of data.results) {
+                        const isSerie = item.wrapperType === 'collection' || item.kind === 'tv-episode';
+                        const nome = (item.trackName || item.collectionName || '').trim();
+                        const chave = normalizarTexto(nome);
+                        if (!nome || vistos.has(chave)) continue;
+                        vistos.add(chave);
+
+                        const rawImg = item.artworkUrl100 || '';
+                        extras.push({
+                            nome: nome,
+                            tipo: isSerie ? 'Série' : 'Filme',
+                            ano: item.releaseDate ? item.releaseDate.slice(0, 4) : 'HD',
+                            img: rawImg ? rawImg.replace(/100x100bb\.jpg$/i, '600x600bb.jpg') : fallbackImg
+                        });
+                    }
+                }
+
+                const todos = [...locais, ...extras];
+                if (todos.length === 0) {
                     blocoApi.style.display = 'none';
                     carouselApi.innerHTML = '';
-                    emptySearch.style.display = totalLocais === 0 ? 'block' : 'none';
+                    emptySearch.style.display = 'block';
                     return;
                 }
 
-                carouselApi.innerHTML = resultados.map(item => {
-                    const nome = item.trackName || 'Título';
-                    const ano = item.releaseDate ? item.releaseDate.slice(0, 4) : 'HD';
-                    const rawImg = item.artworkUrl100 || '';
-                    const img = rawImg ? rawImg.replace('100x100bb', '600x600bb') : 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=700&q=80';
-                    const badgeLock = !assinaturaAtiva ? '<span class="card-lock">PRO</span>' : '';
-
-                    return `
-                        <div class="card"
-                             style="background-image:url('${escapaHtml(img)}')"
-                             onclick="tentarAssistir('${escapaHtml(nome)}', 'Filme')">
-                            <span class="card-top-badge">Filme</span>
-                            <div class="card-overlay">
-                                <span class="card-sub">${escapaHtml(ano)} • HD</span>
-                                <div class="card-bottom">
-                                    <span class="card-title">${escapaHtml(nome)}</span>
-                                    ${badgeLock}
-                                </div>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-
+                carouselApi.innerHTML = todos.map(renderCardHtml).join('');
                 emptySearch.style.display = 'none';
+                document.getElementById('areaCatalogo').scrollIntoView({ behavior: 'smooth', block: 'start' });
             } catch (err) {
-                blocoApi.style.display = 'none';
-                emptySearch.style.display = totalLocais === 0 ? 'block' : 'none';
+                if (locais.length > 0) {
+                    carouselApi.innerHTML = locais.map(renderCardHtml).join('');
+                    emptySearch.style.display = 'none';
+                } else {
+                    blocoApi.style.display = 'none';
+                    carouselApi.innerHTML = '';
+                    emptySearch.style.display = 'block';
+                }
             }
         }
     </script>

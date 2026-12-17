@@ -23,37 +23,37 @@ $catalogos = [
             ['nome' => 'Vingadores: Ultimato', 'tipo' => 'Filme', 'ano' => '2019', 'img' => 'https://m.media-amazon.com/images/M/MV5BMTc5MDE2ODcwNV5BMl5BanBnXkFtZTgwMzI2NzQ2NzM@._V1_SX300.jpg'],
             ['nome' => 'Vingadores: Guerra Infinita', 'tipo' => 'Filme', 'ano' => '2018', 'img' => 'https://m.media-amazon.com/images/M/MV5BMjMxNjY2MDU1OV5BMl5BanBnXkFtZTgwNzY1MTUwNTM@._V1_SX300.jpg'],
             ['nome' => 'Doomsday', 'tipo' => 'Filme', 'ano' => '2026', 'img' => $fallback_img],
-            ['nome' => 'Reacher (Rauls)', 'tipo' => 'Série', 'ano' => '2025', 'img' => 'https://m.media-amazon.com/images/M/MV5BNzQ4MGYzZDEtM2NlMy00ZjI4LTk1OGEtZWM2YmU4YTlkNGRkXkEyXkFqcGc@._V1_SX300.jpg'],
-            ['nome' => 'Stranger Things', 'tipo' => 'Série', 'ano' => '2025', 'img' => 'https://m.media-amazon.com/images/M/MV5BMDZkYmVhNjMtNWU4MC00MDQxLWE3MjYtZGM0ZjVlODQzZWE5XkEyXkFqcGc@._V1_SX300.jpg'],
+            ['nome' => 'Reacher (Rauls)', 'tipo' => 'Série', 'ano' => '2025', 'img' => $fallback_img],
+            ['nome' => 'Stranger Things', 'tipo' => 'Série', 'ano' => '2025', 'img' => $fallback_img],
             ['nome' => 'Duna: Parte 2', 'tipo' => 'Filme', 'ano' => '2024', 'img' => 'https://m.media-amazon.com/images/M/MV5BNTc0YmQxMjEtODI5MC00NjFiLTlkMWUtOGQ5NjFmYWUyZGJhXkEyXkFqcGc@._V1_SX300.jpg'],
-            ['nome' => 'Batman: Cavaleiro das Trevas', 'tipo' => 'Filme', 'ano' => '2023', 'img' => 'https://m.media-amazon.com/images/M/MV5BMTMxNTMwODM0NF5BMl5BanBnXkFtZTcwODAyMTk2Mw@@._V1_SX300.jpg'],
-            ['nome' => 'John Wick 4', 'tipo' => 'Filme', 'ano' => '2024', 'img' => 'https://m.media-amazon.com/images/M/MV5BMDExZGMyOTMtMDgyYi00NGIwLWJhMTEtOTdkZGFjNmZiMTEwXkEyXkFqcGc@._V1_SX300.jpg'],
+            ['nome' => 'Batman: Cavaleiro das Trevas', 'tipo' => 'Filme', 'ano' => '2023', 'img' => $fallback_img],
+            ['nome' => 'John Wick 4', 'tipo' => 'Filme', 'ano' => '2024', 'img' => $fallback_img],
         ]
     ],
     'filmes-acao' => [
         'titulo' => 'Filmes de Ação & Adrenalina',
         'itens' => [
-            ['nome' => 'Mad Max: Estrada da Fúria', 'tipo' => 'Filme', 'ano' => '2024', 'img' => 'https://m.media-amazon.com/images/M/MV5BN2EwM2I5OWMtMGQyMi00Zjg1LWJkNTctZTdjYTA4OGUwZjMyXkEyXkFqcGc@._V1_SX300.jpg'],
-            ['nome' => 'Top Gun: Maverick', 'tipo' => 'Filme', 'ano' => '2023', 'img' => 'https://m.media-amazon.com/images/M/MV5BZWYzOGEwNTgtNWU3NS00ZTQ0LWJkODUtMmVhMjIwMjA1Zmg0XkEyXkFqcGc@._V1_SX300.jpg'],
-            ['nome' => 'Gladiador II', 'tipo' => 'Filme', 'ano' => '2024', 'img' => 'https://m.media-amazon.com/images/M/MV5BMWYzZWE5NWMtN2I2Ni00MjQzLTljZjAtZjQ4MzIwN2NmMGVmXkEyXkFqcGc@._V1_SX300.jpg'],
+            ['nome' => 'Mad Max: Estrada da Fúria', 'tipo' => 'Filme', 'ano' => '2024', 'img' => $fallback_img],
+            ['nome' => 'Top Gun: Maverick', 'tipo' => 'Filme', 'ano' => '2023', 'img' => $fallback_img],
+            ['nome' => 'Gladiador II', 'tipo' => 'Filme', 'ano' => '2024', 'img' => $fallback_img],
             ['nome' => 'Velozes & Furiosos', 'tipo' => 'Filme', 'ano' => '2024', 'img' => $fallback_img],
         ]
     ],
     'series-famosas' => [
         'titulo' => 'Séries Mais Maratonadas',
         'itens' => [
-            ['nome' => 'Breaking Bad', 'tipo' => 'Série', 'ano' => '2023', 'img' => 'https://m.media-amazon.com/images/M/MV5BMzU5ZGYzNmQtMTdhYy00OGRiLTg0NmQtYjVjNzliZTg1ZGE4XkEyXkFqcGc@._V1_SX300.jpg'],
-            ['nome' => 'Peaky Blinders', 'tipo' => 'Série', 'ano' => '2024', 'img' => 'https://m.media-amazon.com/images/M/MV5露2NWMzZTktOWIxYy00Y2VmLWI4M2UtZjM4Zjg2YTVlYjIzXkEyXkFqcGc@._V1_SX300.jpg'],
-            ['nome' => 'The Witcher', 'tipo' => 'Série', 'ano' => '2024', 'img' => 'https://m.media-amazon.com/images/M/MV5BMjQ3NzE3NDktZTNmMy00NDY4LWE1M2ItZDg2Nzk5ZDJmMDNkXkEyXkFqcGc@._V1_SX300.jpg'],
-            ['nome' => 'The Boys', 'tipo' => 'Série', 'ano' => '2025', 'img' => 'https://m.media-amazon.com/images/M/MV5BMWJlN2U5MzItNWU4Mi00N2Q4LTk0NTMtMjY1YjYwMGQ5M2RkXkEyXkFqcGc@._V1_SX300.jpg'],
+            ['nome' => 'Breaking Bad', 'tipo' => 'Série', 'ano' => '2023', 'img' => $fallback_img],
+            ['nome' => 'Peaky Blinders', 'tipo' => 'Série', 'ano' => '2024', 'img' => $fallback_img],
+            ['nome' => 'The Witcher', 'tipo' => 'Série', 'ano' => '2024', 'img' => $fallback_img],
+            ['nome' => 'The Boys', 'tipo' => 'Série', 'ano' => '2025', 'img' => $fallback_img],
         ]
     ],
     'ficcao-suspense' => [
         'titulo' => 'Ficção Científica & Suspense',
         'itens' => [
-            ['nome' => 'Interestelar', 'tipo' => 'Filme', 'ano' => '2024', 'img' => 'https://m.media-amazon.com/images/M/MV5BYzdjMDAxZGItMjI2My00ODA1LTlkNzItOWFjMDU5ZDJlYWY3XkEyXkFqcGc@._V1_SX300.jpg'],
-            ['nome' => 'A Origem', 'tipo' => 'Filme', 'ano' => '2023', 'img' => 'https://m.media-amazon.com/images/M/MV5BMjAxMzY3NjcxNF5BMl5BanBnXkFtZTcwNTI5OTM0Mw@@._V1_SX300.jpg'],
-            ['nome' => 'Blade Runner 2049', 'tipo' => 'Filme', 'ano' => '2024', 'img' => 'https://m.media-amazon.com/images/M/MV5BNzA1Njg4NzYxOV5BMl5BanBnXkFtZTgwODk5NjU3MzI@._V1_SX300.jpg'],
+            ['nome' => 'Interestelar', 'tipo' => 'Filme', 'ano' => '2024', 'img' => $fallback_img],
+            ['nome' => 'A Origem', 'tipo' => 'Filme', 'ano' => '2023', 'img' => $fallback_img],
+            ['nome' => 'Blade Runner 2049', 'tipo' => 'Filme', 'ano' => '2024', 'img' => $fallback_img],
         ]
     ]
 ];
@@ -594,11 +594,11 @@ $catalogos = [
 
         function escapaHtml(str) {
             return String(str || '')
-                .replace(/&/g, '&')
-                .replace(/</g, '<')
-                .replace(/>/g, '>')
-                .replace(/"/g, '"')
-                .replace(/'/g, ''');
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
         }
 
         function renderCardHtml(item) {

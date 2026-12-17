@@ -113,6 +113,11 @@ $catalogos = [
         'itens' => $ficcao_itens
     ]
 ];
+
+$catalogos_json = json_encode(
+    $catalogos,
+    JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE
+);
 ?>
 <!DOCTYPE html>
 <html lang="pt-br">
@@ -526,7 +531,7 @@ $catalogos = [
         </div>
 
         <div class="nav-right">
-            <input type="text" id="buscaCatalogo" class="search-input" placeholder="Buscar filme ou série..." oninput="filtrarCatalogo()">
+            <input type="text" id="buscaCatalogo" class="search-input" placeholder="Buscar filme ou série...">
             <a href="index.php?view=pay" class="btn-assinar">
                 <?php echo $assinatura_ativa ? 'Assinatura Ativa' : 'Assinar Agora'; ?>
             </a>
@@ -541,8 +546,8 @@ $catalogos = [
                 Uma ameaça global coloca o mundo no limite enquanto agentes entram em ação para evitar o colapso. Assine o UnityFlix e assista em alta definição.
             </p>
             <div class="hero-buttons">
-                <button class="btn-play" onclick="tentarAssistir('Doomsday', 'Filme')">▶ Assistir Agora</button>
-                <button class="btn-list" onclick="alternarLista(this, 'Doomsday')">+ Minha Lista</button>
+                <button class="btn-play" id="btnHeroPlay">▶ Assistir Agora</button>
+                <button class="btn-list" id="btnHeroList">+ Minha Lista</button>
             </div>
         </div>
     </section>
@@ -565,18 +570,16 @@ $catalogos = [
                     <h2 class="row-title" id="<?php echo htmlspecialchars($id, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($secao['titulo'], ENT_QUOTES, 'UTF-8'); ?></h2>
                 </div>
                 <div class="carousel">
-                    <?php foreach ($secao['itens'] as $item): ?>
+                    <?php foreach ($secao['itens'] as $idx => $item): ?>
                         <?php
                         $nomeSafe = htmlspecialchars($item['nome'], ENT_QUOTES, 'UTF-8');
                         $tipoSafe = htmlspecialchars($item['tipo'], ENT_QUOTES, 'UTF-8');
                         $anoSafe = htmlspecialchars($item['ano'], ENT_QUOTES, 'UTF-8');
                         $imgSafe = htmlspecialchars($item['img'], ENT_QUOTES, 'UTF-8');
                         $fallbackSafe = htmlspecialchars($fallback_img, ENT_QUOTES, 'UTF-8');
-                        $tituloAttr = htmlspecialchars(mb_strtolower($item['nome'], 'UTF-8'), ENT_QUOTES, 'UTF-8');
+                        $idxAttr = htmlspecialchars($id . ':' . $idx, ENT_QUOTES, 'UTF-8');
                         ?>
-                        <div class="card"
-                             data-titulo="<?php echo $tituloAttr; ?>"
-                             onclick="tentarAssistir('<?php echo $nomeSafe; ?>', '<?php echo $tipoSafe; ?>')">
+                        <div class="card" data-idx="<?php echo $idxAttr; ?>">
                             <img class="card-poster"
                                  src="<?php echo $imgSafe; ?>"
                                  alt="<?php echo $nomeSafe; ?>"
@@ -605,207 +608,273 @@ $catalogos = [
             <p id="modalText">Para assistir a este título, ative sua assinatura do UnityFlix.</p>
             <div class="modal-actions">
                 <a href="index.php?view=pay" class="btn-assinar" style="padding:12px;">Assinar e Liberar Tudo</a>
-                <button class="modal-close" onclick="fecharModal()">Fechar</button>
+                <button class="modal-close" id="btnFecharModal">Fechar</button>
             </div>
         </div>
     </div>
 
     <script>
-        const OMDB_API_KEY = '810062ad';
-        const assinaturaAtiva = <?php echo $assinatura_ativa ? 'true' : 'false'; ?>;
-        const fallbackImg = <?php echo json_encode($fallback_img, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
-        const navbar = document.getElementById('navbar');
-        const modal = document.getElementById('paywallModal');
-        const modalText = document.getElementById('modalText');
-        let debounceTimer = null;
+        (function () {
+            const OMDB_API_KEY = '810062ad';
+            const assinaturaAtiva = <?php echo $assinatura_ativa ? 'true' : 'false'; ?>;
+            const fallbackImg = <?php echo json_encode($fallback_img, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
+            const catalogosDados = <?php echo $catalogos_json; ?>;
 
-        window.addEventListener('scroll', () => {
-            if (window.scrollY > 40) {
-                navbar.classList.add('scrolled');
-            } else {
-                navbar.classList.remove('scrolled');
+            const navbar = document.getElementById('navbar');
+            const modal = document.getElementById('paywallModal');
+            const modalText = document.getElementById('modalText');
+            const buscaInput = document.getElementById('buscaCatalogo');
+            const btnHeroPlay = document.getElementById('btnHeroPlay');
+            const btnHeroList = document.getElementById('btnHeroList');
+            const btnFecharModal = document.getElementById('btnFecharModal');
+            let debounceTimer = null;
+
+            window.addEventListener('scroll', function () {
+                if (window.scrollY > 40) {
+                    navbar.classList.add('scrolled');
+                } else {
+                    navbar.classList.remove('scrolled');
+                }
+            });
+
+            function tentarAssistir(titulo, tipo) {
+                if (assinaturaAtiva) {
+                    alert('A reproduzir ' + tipo + ': ' + titulo);
+                } else {
+                    modalText.textContent = 'O ' + String(tipo).toLowerCase() + ' "' + titulo + '" é exclusivo para assinantes do UnityFlix.';
+                    modal.classList.add('open');
+                }
             }
-        });
 
-        function tentarAssistir(titulo, tipo) {
-            if (assinaturaAtiva) {
-                alert('A reproduzir ' + tipo + ': ' + titulo);
-            } else {
-                modalText.textContent = 'O ' + tipo.toLowerCase() + ' "' + titulo + '" é exclusivo para assinantes do UnityFlix.';
-                modal.classList.add('open');
+            function alternarLista(btn, titulo) {
+                if (btn.textContent.indexOf('Guardado') !== -1) {
+                    btn.textContent = '+ Minha Lista';
+                } else {
+                    btn.textContent = '✓ ' + titulo + ' Guardado';
+                }
             }
-        }
 
-        function alternarLista(btn, titulo) {
-            if (btn.textContent.includes('Guardado')) {
-                btn.textContent = '+ Minha Lista';
-            } else {
-                btn.textContent = '✓ ' + titulo + ' Guardado';
+            function fecharModal() {
+                modal.classList.remove('open');
             }
-        }
 
-        function fecharModal() {
-            modal.classList.remove('open');
-        }
+            function normalizarTexto(texto) {
+                return String(texto || '')
+                    .toLowerCase()
+                    .normalize('NFD')
+                    .replace(/[\u0300-\u036f]/g, '')
+                    .trim();
+            }
 
-        function normalizarTexto(texto) {
-            return (texto || '')
-                .toLowerCase()
-                .normalize('NFD')
-                .replace(/[\u0300-\u036f]/g, '')
-                .trim();
-        }
+            function escapaHtml(str) {
+                return String(str || '')
+                    .replace(/&/g, '&')
+                    .replace(/</g, '<')
+                    .replace(/>/g, '>')
+                    .replace(/"/g, '"')
+                    .replace(/'/g, ''');
+            }
 
-        function escapaHtml(str) {
-            return String(str || '')
-                .replace(/&/g, '&')
-                .replace(/</g, '<')
-                .replace(/>/g, '>')
-                .replace(/"/g, '"')
-                .replace(/'/g, ''');
-        }
+            function criarCardElement(item) {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.addEventListener('click', function () {
+                    tentarAssistir(item.nome, item.tipo);
+                });
 
-        function renderCardHtml(item) {
-            const badgeLock = !assinaturaAtiva ? '<span class="card-lock">PRO</span>' : '';
-            const imgSegura = item.img || fallbackImg;
-            return `
-                <div class="card"
-                     onclick="tentarAssistir('${escapaHtml(item.nome)}', '${escapaHtml(item.tipo)}')">
-                    <img class="card-poster"
-                         src="${escapaHtml(imgSegura)}"
-                         alt="${escapaHtml(item.nome)}"
-                         loading="lazy"
-                         onerror="this.onerror=null;this.src='${escapaHtml(fallbackImg)}';">
-                    <span class="card-top-badge">${escapaHtml(item.tipo)}</span>
-                    <div class="card-overlay">
-                        <span class="card-sub">${escapaHtml(item.ano)} • HD</span>
-                        <div class="card-bottom">
-                            <span class="card-title">${escapaHtml(item.nome)}</span>
-                            ${badgeLock}
-                        </div>
-                    </div>
-                </div>
-            `;
-        }
+                const badgeLock = !assinaturaAtiva ? '<span class="card-lock">PRO</span>' : '';
+                const imgSegura = item.img || fallbackImg;
 
-        function coletarLocais(termoNorm) {
-            const encontrados = [];
-            const vistos = new Set();
+                card.innerHTML =
+                    '<img class="card-poster" src="' + escapaHtml(imgSegura) + '" alt="' + escapaHtml(item.nome) + '" loading="lazy">' +
+                    '<span class="card-top-badge">' + escapaHtml(item.tipo) + '</span>' +
+                    '<div class="card-overlay">' +
+                        '<span class="card-sub">' + escapaHtml(item.ano) + ' • HD</span>' +
+                        '<div class="card-bottom">' +
+                            '<span class="card-title">' + escapaHtml(item.nome) + '</span>' +
+                            badgeLock +
+                        '</div>' +
+                    '</div>';
 
-            document.querySelectorAll('.row-block[data-secao] .card').forEach(card => {
-                const titulo = card.querySelector('.card-title')?.textContent?.trim() || '';
-                const chave = normalizarTexto(titulo);
-                if (!chave || vistos.has(chave)) return;
-                if (chave.includes(termoNorm)) {
-                    vistos.add(chave);
-                    encontrados.push({
-                        nome: titulo,
-                        tipo: card.querySelector('.card-top-badge')?.textContent?.trim() || 'Filme',
-                        ano: (card.querySelector('.card-sub')?.textContent || 'HD').split('•')[0].trim(),
-                        img: card.querySelector('img.card-poster')?.getAttribute('src') || fallbackImg
+                const imgEl = card.querySelector('img.card-poster');
+                if (imgEl) {
+                    imgEl.addEventListener('error', function () {
+                        if (imgEl.src !== fallbackImg) {
+                            imgEl.src = fallbackImg;
+                        }
+                    }, { once: true });
+                }
+
+                return card;
+            }
+
+            function coletarLocais(termoNorm) {
+                const encontrados = [];
+                const vistos = new Set();
+
+                Object.keys(catalogosDados || {}).forEach(function (secKey) {
+                    const itens = (catalogosDados[secKey] && catalogosDados[secKey].itens) || [];
+                    itens.forEach(function (item) {
+                        const nome = String(item.nome || '').trim();
+                        const chave = normalizarTexto(nome);
+                        if (!chave || vistos.has(chave)) return;
+                        if (chave.indexOf(termoNorm) !== -1) {
+                            vistos.add(chave);
+                            encontrados.push({
+                                nome: nome,
+                                tipo: item.tipo || 'Filme',
+                                ano: item.ano || 'HD',
+                                img: item.img || fallbackImg
+                            });
+                        }
+                    });
+                });
+
+                return encontrados;
+            }
+
+            async function buscarNaApi(termoOriginal, locais) {
+                const termoNorm = normalizarTexto(termoOriginal);
+                if (!termoNorm) return;
+
+                const blocoApi = document.getElementById('blocoApiResultados');
+                const carouselApi = document.getElementById('carouselApiResultados');
+                const emptySearch = document.getElementById('emptySearch');
+                const vistos = new Set(locais.map(function (x) { return normalizarTexto(x.nome); }));
+
+                try {
+                    const url = 'https://www.omdbapi.com/?apikey=' + encodeURIComponent(OMDB_API_KEY) + '&s=' + encodeURIComponent(termoOriginal);
+                    const resp = await fetch(url);
+                    const data = await resp.json();
+                    const extras = [];
+
+                    if (data && data.Response === 'True' && Array.isArray(data.Search)) {
+                        for (let i = 0; i < data.Search.length; i++) {
+                            const item = data.Search[i];
+                            const nome = String(item.Title || '').trim();
+                            const chave = normalizarTexto(nome);
+                            if (!nome || vistos.has(chave)) continue;
+                            vistos.add(chave);
+
+                            const tipo = item.Type === 'series' ? 'Série' : 'Filme';
+                            const ano = item.Year || 'HD';
+                            const posterValido = item.Poster && item.Poster !== 'N/A' ? item.Poster : fallbackImg;
+
+                            extras.push({
+                                nome: nome,
+                                tipo: tipo,
+                                ano: ano,
+                                img: posterValido
+                            });
+                        }
+                    }
+
+                    const todos = locais.concat(extras);
+                    carouselApi.innerHTML = '';
+
+                    if (todos.length === 0) {
+                        blocoApi.style.display = 'none';
+                        emptySearch.style.display = 'block';
+                        return;
+                    }
+
+                    todos.forEach(function (item) {
+                        carouselApi.appendChild(criarCardElement(item));
+                    });
+                    emptySearch.style.display = 'none';
+                } catch (err) {
+                    carouselApi.innerHTML = '';
+                    if (locais.length > 0) {
+                        locais.forEach(function (item) {
+                            carouselApi.appendChild(criarCardElement(item));
+                        });
+                        emptySearch.style.display = 'none';
+                    } else {
+                        blocoApi.style.display = 'none';
+                        emptySearch.style.display = 'block';
+                    }
+                }
+            }
+
+            function filtrarCatalogo() {
+                if (!buscaInput) return;
+                const termo = normalizarTexto(buscaInput.value);
+                const blocos = document.querySelectorAll('.row-block[data-secao]');
+                const blocoApi = document.getElementById('blocoApiResultados');
+                const carouselApi = document.getElementById('carouselApiResultados');
+                const tituloApi = document.getElementById('tituloApiResultados');
+                const emptySearch = document.getElementById('emptySearch');
+
+                clearTimeout(debounceTimer);
+
+                if (!termo) {
+                    blocos.forEach(function (bloco) {
+                        bloco.style.display = '';
+                    });
+                    blocoApi.style.display = 'none';
+                    carouselApi.innerHTML = '';
+                    emptySearch.style.display = 'none';
+                    return;
+                }
+
+                blocos.forEach(function (bloco) {
+                    bloco.style.display = 'none';
+                });
+                blocoApi.style.display = '';
+                tituloApi.textContent = 'Resultados para "' + buscaInput.value.trim() + '"';
+
+                const locais = coletarLocais(termo);
+                carouselApi.innerHTML = '';
+
+                if (locais.length > 0) {
+                    locais.forEach(function (item) {
+                        carouselApi.appendChild(criarCardElement(item));
+                    });
+                    emptySearch.style.display = 'none';
+                } else {
+                    carouselApi.innerHTML = '<div style="color:#b3b3b3;font-size:14px;padding:10px 0;">A procurar "' + escapaHtml(buscaInput.value.trim()) + '" na OMDb...</div>';
+                    emptySearch.style.display = 'none';
+                }
+
+                debounceTimer = setTimeout(function () {
+                    buscarNaApi(buscaInput.value.trim(), locais);
+                }, 350);
+            }
+
+            document.querySelectorAll('.card[data-idx]').forEach(function (card) {
+                const partes = String(card.getAttribute('data-idx') || '').split(':');
+                const sec = partes[0];
+                const idx = Number(partes[1]);
+                const item = catalogosDados[sec] && catalogosDados[sec].itens ? catalogosDados[sec].itens[idx] : null;
+                if (item) {
+                    card.addEventListener('click', function () {
+                        tentarAssistir(item.nome, item.tipo);
                     });
                 }
             });
 
-            return encontrados;
-        }
-
-        function filtrarCatalogo() {
-            const input = document.getElementById('buscaCatalogo');
-            const termo = normalizarTexto(input.value);
-            const blocos = document.querySelectorAll('.row-block[data-secao]');
-            const blocoApi = document.getElementById('blocoApiResultados');
-            const carouselApi = document.getElementById('carouselApiResultados');
-            const tituloApi = document.getElementById('tituloApiResultados');
-            const emptySearch = document.getElementById('emptySearch');
-
-            clearTimeout(debounceTimer);
-
-            if (!termo) {
-                blocos.forEach(bloco => {
-                    bloco.style.display = '';
-                    bloco.querySelectorAll('.card').forEach(c => c.style.display = '');
+            if (buscaInput) {
+                buscaInput.addEventListener('input', filtrarCatalogo);
+            }
+            if (btnHeroPlay) {
+                btnHeroPlay.addEventListener('click', function () {
+                    tentarAssistir('Doomsday', 'Filme');
                 });
-                blocoApi.style.display = 'none';
-                carouselApi.innerHTML = '';
-                emptySearch.style.display = 'none';
-                return;
             }
-
-            blocos.forEach(bloco => bloco.style.display = 'none');
-            blocoApi.style.display = '';
-            tituloApi.textContent = 'Resultados para "' + input.value.trim() + '"';
-
-            const locais = coletarLocais(termo);
-            if (locais.length > 0) {
-                carouselApi.innerHTML = locais.map(renderCardHtml).join('');
-                emptySearch.style.display = 'none';
-            } else {
-                carouselApi.innerHTML = '<div style="color:#b3b3b3;font-size:14px;padding:10px 0;">A procurar "' + escapaHtml(input.value.trim()) + '" na OMDb...</div>';
-                emptySearch.style.display = 'none';
+            if (btnHeroList) {
+                btnHeroList.addEventListener('click', function () {
+                    alternarLista(btnHeroList, 'Doomsday');
+                });
             }
-
-            debounceTimer = setTimeout(() => {
-                buscarNaApi(input.value.trim(), locais);
-            }, 350);
-        }
-
-        async function buscarNaApi(termoOriginal, locais) {
-            const termoNorm = normalizarTexto(termoOriginal);
-            if (!termoNorm) return;
-
-            const blocoApi = document.getElementById('blocoApiResultados');
-            const carouselApi = document.getElementById('carouselApiResultados');
-            const emptySearch = document.getElementById('emptySearch');
-            const vistos = new Set(locais.map(x => normalizarTexto(x.nome)));
-
-            try {
-                const url = 'https://www.omdbapi.com/?apikey=' + encodeURIComponent(OMDB_API_KEY) + '&s=' + encodeURIComponent(termoOriginal);
-                const resp = await fetch(url);
-                const data = await resp.json();
-                const extras = [];
-
-                if (data.Response === 'True' && Array.isArray(data.Search)) {
-                    for (const item of data.Search) {
-                        const nome = (item.Title || '').trim();
-                        const chave = normalizarTexto(nome);
-                        if (!nome || vistos.has(chave)) continue;
-                        vistos.add(chave);
-
-                        const tipo = item.Type === 'series' ? 'Série' : 'Filme';
-                        const ano = item.Year || 'HD';
-                        const posterValido = item.Poster && item.Poster !== 'N/A' ? item.Poster : fallbackImg;
-
-                        extras.push({
-                            nome: nome,
-                            tipo: tipo,
-                            ano: ano,
-                            img: posterValido
-                        });
-                    }
-                }
-
-                const todos = [...locais, ...extras];
-                if (todos.length === 0) {
-                    blocoApi.style.display = 'none';
-                    carouselApi.innerHTML = '';
-                    emptySearch.style.display = 'block';
-                    return;
-                }
-
-                carouselApi.innerHTML = todos.map(renderCardHtml).join('');
-                emptySearch.style.display = 'none';
-            } catch (err) {
-                if (locais.length > 0) {
-                    carouselApi.innerHTML = locais.map(renderCardHtml).join('');
-                    emptySearch.style.display = 'none';
-                } else {
-                    blocoApi.style.display = 'none';
-                    carouselApi.innerHTML = '';
-                    emptySearch.style.display = 'block';
-                }
+            if (btnFecharModal) {
+                btnFecharModal.addEventListener('click', fecharModal);
             }
-        }
+            if (modal) {
+                modal.addEventListener('click', function (e) {
+                    if (e.target === modal) fecharModal();
+                });
+            }
+        })();
     </script>
 
 <?php elseif ($show_pay_content): ?>
